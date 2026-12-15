@@ -557,7 +557,7 @@ Record the chosen `host:device` on the job, export the CUDA lines for the local 
 
 Keys, on the bottom row in `--watch` and in the player (where each is also a button): `G` graph on/off, `L` legend, `B` budget, `T` theme (phosphor, amber, ansi), space pause, `R` replay, `S` step the replay, `F` frames, `-`/`+` speed, `Q` quit (`--watch`). `graph: off` in `state.md` turns the drawing off for every reader, including the chat versions. The renderer is the same module the chat player uses, and a test asserts both print the same 80x24 screen.
 
-Where the graph is shown is the `animate` start choice, and the skill is built so the animation costs your tokens only when it is on screen:
+Where the graph is shown is the `animate` start choice. How much is written down is the `budget` choice. They are separate: content-creator detail with `animate: off` writes a step after every action and draws nothing. The animation costs tokens only when a view is on screen:
 
 | `animate` | What the agent does | Tokens per update |
 | --- | --- | --- |
@@ -567,13 +567,13 @@ Where the graph is shown is the `animate` start choice, and the skill is built s
 
 The agent checks progress with plain `ceci status` and runs `--screen` (about 2 KB) only when you ask to see the graph in the conversation.
 
-How often the view updates is the `budget:` header in `state.md`. The drawing is free at every budget; the budget only decides how many updates the agent spends tokens on:
+How much is written down is the `budget:` header in `state.md`. The drawing is free at every budget, and it happens only while a view is open. The step lines are written at every budget's cap whether or not a graph is shown:
 
 | `budget` | Step events | Player republished (`animate: chat`) | The screen adds |
 | --- | --- | --- | --- |
 | `low` (default) | none | when a job ends or stops, and at a stop | nothing |
 | `medium` | up to 3 per job, at real milestones | also when a job starts and after each step | a NOW ticker with the newest step |
-| `creator` | one after every action on a running job | after every event | the ticker, step counts on running boxes, and effects on real changes: the newest event's job flashes, a finished job throws sparks; the ansi theme by default |
+| `creator` | one after every action on a running job, graph on or off | after every event, and only while a view is open | the ticker, step counts, and effects on real changes while that view is open: the newest event's job flashes, a finished job throws sparks; the ansi theme |
 
 Every budget is honest: a step is written after the work happened, with numbers copied from the output (`j4 step npm test: 41 pass, 0 fail`), only on a running job, and never as an estimate or to fill the screen. `ceci event` enforces the running-job rule and the step limit. A lower budget shows less, never something different.
 

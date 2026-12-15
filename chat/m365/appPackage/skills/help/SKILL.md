@@ -23,7 +23,8 @@ Just describe what you need. Or type:
   feedback            how the last result landed: good, adjust, iterate, retry, or report
   uninstall           how to remove ceciCela from this app (and from a computer)
   help ceci | help trouble | help cela | help graph | help feedback
-A question names its recommendation. You have 2 minutes; no answer takes it.
+A question names its recommendation and the minute it was asked. You have 2 minutes. This chat will not ping you when they pass; on your next message, if you did not answer, that recommendation is used.
+Where there is no safe recommendation, nothing is chosen: feedback records nothing, the optimizer runs nothing, and uninstall removes nothing.
 ```
 
 ## help ceci
@@ -34,9 +35,10 @@ ceci in chat plans; it does not run jobs. It hands back brief.md (your rules) an
 Before planning it asks, in one message:
   1 plan       resume the state.md you attached, or start a new one (only when one is attached)
   2 brief      keep the rules in your brief.md, or edit them first (only when one is attached)
-  3 animation  live player beside the chat, text screens, or off; and the budget: low, medium, creator
+  3 animation  where the graph shows: a live player beside the chat, text screens, or off
   4 approach   compare options first, or you name the approach (new plans)
-Answer in one line, like: 1a 2a 3b 4a
+  5 effort     how much is written down: low, medium, or creator. Asked even when animation is off
+Answer in one line, like: 1a 2a 3c 4a 5a
 
 To continue another day: attach the latest state.md and brief.md and say "continue".
 To run the plan: /ceci --work-dir <dir> in a coding agent.
@@ -68,10 +70,11 @@ Type any of these, any time:
   graph frames  reveal the screen column by column
   legend        show or hide the legend row
   show graph    draw the text screen once
-  budget low       only meaningful updates (the default; the fewest tokens)
-  budget medium    plus up to three real milestones per turn, with a NOW ticker
-  budget creator   every real step, for a live audience (the most tokens)
-Every budget shows only what really happened; a lower one shows less, never something made up.
+  budget low       status changes only (the default; the fewest tokens)
+  budget medium    up to three real milestone steps
+  budget creator   a step after every action, even when the graph is off
+The budget is how much is written down. Where the graph shows is separate. Creator detail with the graph off draws nothing.
+Every budget records only what really happened; a lower one records less, never something made up.
 In the player, the keys are on its bottom row (click them or press them):
   G graph  L legend  B budget  T theme (phosphor, amber, ansi)  space pause  R replay  - + speed
   B explains the budgets and copies "budget <level>" for you to paste here: only the chat changes it.

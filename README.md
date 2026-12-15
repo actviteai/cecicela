@@ -18,7 +18,7 @@
 | [`/cela`](packages/cela) | The evidence gate. A bundled tool runs the checks, scores the oracles, and names the result (`COMPLETE`, `STALLED`, `BLOCKED`, `MISSING_TEST`), so the model never grades its own work. | [![@actvite/cela](https://img.shields.io/npm/v/@actvite/cela.svg?label=%40actvite%2Fcela)](https://www.npmjs.com/package/@actvite/cela) |
 | [`/trouble`](packages/trouble) | A four-roles debug protocol for stuck bugs and incidents: verbatim evidence, Bayesian ranking, and no fix until the roles unanimously agree. Ends with a machine-parseable verdict. | [![@actvite/trouble](https://img.shields.io/npm/v/@actvite/trouble.svg?label=%40actvite%2Ftrouble)](https://www.npmjs.com/package/@actvite/trouble) |
 
-`/cecicela` is the front door. On its own it offers four choices: start something new, review what the work directory and your agent's memory already hold, see every command, or improve your prompt before it runs. Given a task, it names the skill that fits and hands off. After each result, every skill asks once how it landed: good, adjust, iterate (one iteration of the same work), retry another way, or report a problem (see [Feedback](#feedback)). A question names its recommendation and gives you 2 minutes; if you do nothing, that recommendation is the answer.
+`/cecicela` is the front door. On its own it offers four choices: start something new, review what the work directory and your agent's memory already hold, see every command, or improve your prompt before it runs. Given a task, it names the skill that fits and hands off. After each result, every skill asks once how it landed: good, adjust, iterate (one iteration of the same work), retry another way, or report a problem (see [Feedback](#feedback)). A question names its recommendation. `ceci ask` reads the 2 minutes and, on a terminal, waits. If you do nothing, that recommendation is the answer, except where silence must not choose: feedback records nothing, the optimizer runs nothing, and uninstall removes nothing.
 
 ```mermaid
 graph TD
@@ -193,13 +193,13 @@ Coding agents write training code quickly. They are much worse at knowing whethe
 
 Everything on it comes from `state.md`. A long plan wraps into bands of four depths; when it does not fit, the view follows the running or gated job and counts what it hides (`<< 3 earlier`). Row 16 shows the real counts, row 17 the job that needs attention (or, at the higher budgets, the newest step), and the log shows the last three events. Events carry the UTC minute they were recorded, so the bottom row says `as of 05:40Z` (the player adds its age, `05:40Z 12m ago`) and a view nobody updated looks stale instead of current. After each update the agent says `view: 4/6 done, as of 05:40Z`, or `view not updated`.
 
-The model never draws frames. It emits one event line per state change (`j4 done cela:ok`); the renderer computes every moving part, packets, spinner, blink, and typing, from those lines. The whole example run is 11 events and 207 bytes of model output. The drawing is free; the **budget** sets how often the agent spends tokens updating it:
+The model never draws frames. It emits one event line per state change (`j4 done cela:ok`); the renderer computes every moving part, packets, spinner, blink, and typing, from those lines. The whole example run is 11 events and 207 bytes of model output. The drawing is free. The **budget** is how much of the run is written down, and it is separate from where the graph is shown. Content-creator detail with the graph off is a step after every action, and nothing is drawn. When a view is on, the same budget says how often that view updates:
 
 | `budget` | The agent records | The view adds |
 | --- | --- | --- |
 | `low` (default) | status changes only | nothing |
 | `medium` | up to three real milestones per job | a NOW line with the newest step |
-| `creator` | every real step, for a live audience | step counts, and effects on real changes only (a flash on the newest event, sparks when a job finishes); the ansi theme |
+| `creator` | every real step, graph on or off | step counts, and effects on real changes only while a view is open (a flash on the newest event, sparks when a job finishes); the ansi theme |
 
 Every budget is honest: a step is written after the work happened, with numbers copied from the output, and a lower budget shows less, never something made up. Type `budget low|medium|creator` in the conversation to switch. The keys are on the bottom row (clickable in the player): `G` graph, `L` legend, `B` budget (explains the three; in `--watch` it saves your choice), `T` theme (phosphor, amber, or ansi: the 16-colour BBS palette with box-drawing lines), space pause, `R` replay, `Q` quit.
 

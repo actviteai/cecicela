@@ -12,9 +12,9 @@ Use its fields as they are; do not open the files again to recount. `summary` is
 
 ## 2. Ask, once
 
-Drop every question a flag already answers. Put the rest in one AskUserQuestion call (it takes up to four; when five remain, Q5 follows in a second call, only if Q3 turned the animation on). Where that tool is missing, ask the same questions in one plain-text message, numbered, so one line answers them all (`1a 2a 3c 4a`). Use this wording.
+Drop every question a flag already answers. Put the rest in one AskUserQuestion call (it takes up to four; when five remain, Q5 follows in a second call). Q5 is asked whenever `ask` lists `budget`, including when Q3 is No. Where that tool is missing, ask the same questions in one plain-text message, numbered, so one line answers them all (`1a 2a 3c 4a 5a`). Use this wording.
 
-Each question marks one option Recommended. Say that option and the UTC minute (`asked 14:02Z`). The user has 2 minutes. If they do nothing, that option is the answer: apply it and say `no answer in 2 minutes: <option>`. An answer they give wins, even later. An unattended run does not use this rule.
+Each question marks one option Recommended. The 2 minutes, the clock, and what silence does are `../../cecicela/playbooks/ask.md`: run `ceci ask` as it says, and do not count the minutes yourself. An unattended run does not use this rule.
 
 **Q1. Plan** (only when `ask` has `plan`). Header `Plan`. Question: the `summary` sentence, then "What should this run do?"
 
@@ -39,7 +39,7 @@ A rule in the brief limits every job after it ("public tenders only"). This ques
 | --- | --- | --- |
 | Yes, in this chat | a live page beside the chat, updated as the budget says (Player in `playbooks/graph.md`). Offer it only when the host can show an HTML page: by path (Claude Code's artifact publish costs no tokens) or as a page you build once (about 10,000 tokens, then one line per update); say which in the option. | `animate: chat` |
 | Yes, in a second terminal window | print the `ceci status --watch` command for the user to run in a second terminal window; the graph animates there, never inside this tool's own window; it costs no tokens | `animate: terminal` |
-| No (Recommended) | event lines only | `animate: off` |
+| No (Recommended) | no graph and no player. Event lines are still written, and Q5 still decides how many | `animate: off` |
 
 **Q4. Approach** (for a new plan; when Q1 is asked too, its answer is ignored if the user resumes). Header `Approach`. Question: "Do you already know how to reach the goal?"
 
@@ -48,15 +48,15 @@ A rule in the brief limits every job after it ("public tenders only"). This ques
 | Compare options first (Recommended) | the first job is `options`, artifact `options.md`: the possible approaches and the evidence for each. Every other job depends on it (rule 2). | `approach: compare` |
 | I already know the approach | the user types it (the tool's "Other" field, or a follow-up line); write it into brief.md as `approach_note:` | `approach: given` |
 
-**Q5. Budget** (skipped when Q3 is No, or by `--budget`). Header `Budget`. Question: "How much of your token budget should the animation use?" Every budget shows only real work; they differ in how often the view updates (Budget in `playbooks/graph.md`).
+**Q5. Effort** (skipped only by `--budget`; asked even when Q3 is No). Header `Effort`. Question: "How much of the work should be written down? This is separate from where the graph is shown." Every level records only real work. They differ in how many step lines are written. A view, when one is on, updates at the same rate (Budget in `playbooks/graph.md`).
 
 | Option | Does | Records |
 | --- | --- | --- |
-| Low (Recommended) | only meaningful updates: the view changes when a job ends or stops at a gate | `budget: low` |
-| Medium | up to three real milestones per job, a NOW line with the newest one, and an update when a job starts | `budget: medium` |
-| Content creator | a step after every action and an update after every event, with BBS colours and effects on each real change, for a live audience; uses the most tokens | `budget: creator` |
+| Low (Recommended) | status changes only. A view, if one is on, updates when a job ends or stops at a gate | `budget: low` |
+| Medium | up to three real milestone steps per job. A view, if one is on, also updates when a job starts and after each step | `budget: medium` |
+| Content creator | a step after every action, in the log and in the reply, even when the graph is off. A view, if one is on, updates after every event, with BBS colours on each real change. Uses the most tokens | `budget: creator` |
 
-The user can change it later by typing `budget low`, `budget medium`, or `budget creator`, or with the B key in `--watch`. Say so in the question.
+The user can change it later by typing `budget low`, `budget medium`, or `budget creator`, or with the B key in `--watch`. Say so in the question. Choosing content creator does not turn a graph on.
 
 ## 3. Record
 
@@ -80,4 +80,4 @@ Q2 is skipped only when there is no brief. Q4 is skipped when the plan is resume
 
 ## Unattended runs
 
-Nobody can answer (a schedule, CI, a headless `-p` run). Do not wait, and do not use the Recommended options above: silence from a person keeps the open plan, and this path is only for a run with nobody there. Choose: a new plan with the old one archived (`ceci archive --keep-brief`, which can be undone by moving the files back), keep the brief, animation off, budget low, approach compare. The run's first line says so, for example `prep (unattended): archived to runs/2026-10-26T205600Z, brief kept, animation off, approach compare`. A scheduled run that is meant to continue its plan passes `--resume`.
+Nobody can answer (a schedule, CI, a headless `-p` run). Do not wait, and do not use the Recommended options above: silence from a person keeps the open plan, and this path is only for a run with nobody there. Choose: a new plan with the old one archived (`ceci archive --keep-brief`, which can be undone by moving the files back), keep the brief, animation off, budget low, approach compare. The run's first line says so, for example `prep (unattended): archived to runs/2026-10-26T205600Z, brief kept, animation off, budget low, approach compare`. A scheduled run that is meant to continue its plan passes `--resume`.

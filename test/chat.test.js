@@ -63,7 +63,8 @@ test('fixture conversations: the worked first reply of each protocol states its 
 
 test('the knowledge files carry the CLI protocols, not copies maintained by hand', () => {
   const strip = (md) => md.replace(/^---\n[\s\S]*?\n---\n/, '').trim();
-  assert.ok(read('chat/pack/knowledge/trouble.chat.md').includes(strip(read('packages/trouble/skill/SKILL.md'))));
+  const trouble = strip(read('packages/trouble/skill/SKILL.md')).replaceAll('../cecicela/playbooks/ask.md', 'the questions playbook');
+  assert.ok(read('chat/pack/knowledge/trouble.chat.md').includes(trouble), 'chat trouble is the protocol, with the questions playbook named where a Project can open it');
   assert.match(read('chat/pack/knowledge/trouble.chat.md'), /^# trouble in chat: untooled mode/);
   const ceci = read('chat/pack/knowledge/ceci.chat.md');
   assert.match(ceci, /cela_gate: null \| COMPLETE \| STALLED \| BLOCKED \| MISSING_TEST/);
@@ -247,8 +248,15 @@ test('the animation budget: one rule set for chat, the same three levels, honest
   assert.match(render, /No estimates, no progress percentages nobody printed, no activity invented/);
   for (const host of HOSTS) assert.match(read(`chat/${host}/INSTRUCTIONS.md`), /`budget low\|medium\|creator`/, host);
   assert.match(read('chat/m365/appPackage/instruction.txt'), /in a code block as the budget says: low only when asked, medium when the graph's shape changed, creator every turn that changed it\./);
-  assert.match(read('chat/pack/knowledge/ceci.chat.md'), /the budget too: low \(only meaningful updates, the default\), medium .*creator/);
-  assert.match(read('chat/pack/knowledge/help.md'), /budget creator {3}every real step, for a live audience/);
+  assert.match(read('chat/pack/knowledge/ceci.chat.md'), /5\. \*\*Effort\.\*\*/);
+  assert.match(read('chat/pack/knowledge/ceci.chat.md'), /Asked even when animation is off/);
+  assert.match(read('chat/pack/knowledge/ceci.chat.md'), /With 3c and 5c, write the step lines and draw nothing/);
+  assert.doesNotMatch(read('chat/pack/knowledge/ceci.chat.md'), /Unless it is off, the budget too/);
+  assert.match(read('chat/pack/knowledge/help.md'), /budget creator {3}a step after every action, even when the graph is off/);
+  assert.match(read('chat/pack/knowledge/help.md'), /records nothing/);
+  assert.match(read('chat/pack/knowledge/help.md'), /runs nothing/);
+  assert.match(read('chat/pack/knowledge/help.md'), /removes nothing/);
+  assert.doesNotMatch(read('chat/pack/knowledge/help.md'), /no answer takes it/);
   // The CLI's table and the chat's table name the same levels in the same order.
   const levels = (md) => (md.match(/^\| \| (low) \| (medium) \| (creator) \|$/m) || []).slice(1);
   assert.deepEqual(levels(render), ['low', 'medium', 'creator']);
@@ -267,6 +275,10 @@ test('the chat front door: a start menu, a memory review that reads, prompt tuni
   assert.match(door, /\| iterate \|/);
   assert.match(door, /no answer in 2 minutes: carry on/);
   assert.match(door, /^# Playbook: questions$/m);
+  assert.match(door, /will not start a turn at the due minute/);
+  assert.doesNotMatch(door, /ceci ask\b/);
+  assert.match(read('chat/pack/knowledge/trouble.chat.md'), /the questions playbook/);
+  assert.doesNotMatch(read('chat/pack/knowledge/trouble.chat.md'), /\.\.\/cecicela\/playbooks\/ask\.md/);
   assert.doesNotMatch(door, /ceci\.js|ceci prep|ceci feedback/, 'no command the chat cannot run');
   assert.doesNotMatch(door, /playbooks\/feedback\.md/, 'the feedback playbook is inlined; chat has no playbooks/ folder');
   assert.doesNotMatch(door, /playbooks\/ask\.md/, 'the questions playbook is inlined; chat has no playbooks/ folder');
@@ -277,6 +289,12 @@ test('the chat front door: a start menu, a memory review that reads, prompt tuni
     assert.match(instr, /read `cecicela\.chat\.md` and offer its start menu/, host);
     assert.match(instr, /How did that land\? 1 good · 2 adjust · 3 iterate · 4 retry · 5 report/, host);
     assert.match(instr, /2 minutes/, host);
+    assert.match(instr, /will not start a turn at the due minute/, host);
+    assert.match(instr, /feedback records nothing/, host);
+    assert.match(instr, /optimizer runs nothing/, host);
+    assert.match(instr, /uninstall removes nothing/, host);
+    assert.doesNotMatch(instr, /ceci ask\b/, host);
+    assert.doesNotMatch(instr, /no answer takes it/, host);
     assert.match(instr, /`view: <done>\/<total> done, as of <HH:MM>Z`, or `view not updated`/, host);
   }
   const m365 = read('chat/m365/appPackage/instruction.txt');
@@ -291,7 +309,8 @@ test('the chat front door: a start menu, a memory review that reads, prompt tuni
 
 test('chat ceci keeps the typed commands and the view line, done by editing the files it hands back', () => {
   const ceci = read('chat/pack/knowledge/ceci.chat.md');
-  assert.match(ceci, /^9\. Animation costs tokens only when you update the view.*`view not updated`/m);
+  assert.match(ceci, /^9\. `budget:` is how much detail is written down.*nothing is drawn.*`view not updated`/m);
+  assert.match(ceci, /content-creator detail with no animation/);
   assert.match(ceci, /^10\. When the user types `budget low\|medium\|creator`/m);
   assert.match(ceci, /- `budget low\|medium\|creator` — set `budget:` in state\.md/);
   assert.match(ceci, /in the `feedback:` list at the end of state\.md/);

@@ -59,7 +59,7 @@ fs:
   full_list: head -n 50, or a temp file and the first 100 lines
   search: host file-search or grep on a bounded path; never an unbounded recursive search from a large repo root
 
-inputs: # ask once if one is missing; 2 minutes, then the gap stays named; do not invent it
+inputs: # ask once if one is missing; the gap stays named; the questions playbook; do not invent it
   broken: exact error, status, log, or stack; quote, do not paraphrase
   tried: each item tagged assumption or verified
   scope: paths, services, external deps
@@ -209,6 +209,6 @@ rules:
   - never fabricate logs, outputs, or fingerprints; if you cannot run it, say so
   - end with four N/10 scores on the shipped fix, plus one lever each that would raise that score; an optional aggregate is the minimum of the four, and it must be labeled
 
-feedback: after the scores, ask once how it landed: good; adjust (apply it, show what changed); iterate (one iteration); retry (another hypothesis or fix, never the same); or report a trouble bug (draft an issue for github.com/actviteai/cecicela; the user files it). 2 minutes; silence records nothing. Never unattended.
+feedback: after the scores, ask once how it landed: good; adjust (apply it, show what changed); iterate (one iteration); retry (another hypothesis or fix, never the same); or report a trouble bug (draft an issue for github.com/actviteai/cecicela; the user files it). Silence records nothing. Never unattended.
 
 checklist: [announce, mode, exit triage if a command failed, inputs, phases 0-6, gate or distill, phase 7 only after the gate, verify, verdict, four scores, feedback]

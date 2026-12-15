@@ -73,7 +73,8 @@ test('the budget panel explains all three budgets and marks the one in state.md'
   const model = chain(3, 2);
   model.budget = 'medium';
   const screen = T.render(model, { tick: 0, panel: { type: 'budget', sel: 'creator', note: 'To switch, type in the chat: budget creator', action: 'copy' } }).lines.join('\n');
-  assert.match(screen, /budget: how often the view is updated/);
+  assert.match(screen, /budget: how much detail is recorded/);
+  assert.match(screen, /even when no graph is shown/);
   assert.match(screen, / {3}low {6}status changes only/);
   assert.match(screen, / {3}medium .*\[now\]/);
   assert.match(screen, / > creator {2}every real step/);
