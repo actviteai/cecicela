@@ -43,6 +43,8 @@ test('frontmatter names the skill trouble and the slash command', () => {
 
 test('the body is the YAML protocol, within its token budget', () => {
   assert.ok(TEXT.length <= 12000, `protocol grew to ${TEXT.length} characters`);
+  assert.match(TEXT, /\.\.\/cecicela\/playbooks\/ask\.md/);
+  assert.doesNotMatch(TEXT, /2 minutes/);
   assert.equal(body.includes('\n## '), false, 'body must stay YAML, not markdown sections');
   assert.ok(body.includes('announce: "Using the four-minds debug protocol"'));
   assert.ok(body.includes('order: [announce, mode, exit, inputs, 0, 1, 2, 3, 4, 5, 6, gate, 7, verdict, score]'));

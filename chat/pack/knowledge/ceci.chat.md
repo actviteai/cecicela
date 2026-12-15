@@ -8,14 +8,15 @@ State the limit in one sentence before anything else: you write the job graph an
 
 ## Prep in chat
 
-There is no `ceci prep`: read the attached or Project-knowledge `brief.md` and `state.md` yourself. Then ask, in one message, numbered so one line answers everything (`1a 2a 3b 4a`), only the questions that apply, together with any of the goal, deadline, and never-list that are still open. Each question marks one option Recommended. Say it and `asked 14:02Z`. The user has 2 minutes. If they do nothing, that option is the answer (`no answer in 2 minutes: <option>`). An answer they give wins, even later.
+There is no `ceci prep`: read the attached or Project-knowledge `brief.md` and `state.md` yourself. Then ask, in one message, numbered so one line answers everything (`1a 2a 3c 4a 5a`), only the questions that apply, together with any of the goal, deadline, and never-list that are still open. Each question marks one option Recommended. Follow the Questions section for the 2 minutes and for what silence does.
 
 1. **Plan**, only when a `state.md` with jobs is there. One sentence: its title, N of M jobs done, the jobs at a gate, the newest event. a) resume it (Recommended); b) start a new plan (the user keeps the old files; you start a fresh `state.md`).
 2. **Brief**, only when a `brief.md` is there. Its fields, one per line. a) keep it (Recommended); b) edit it first: ask for the new rules in the user's words and write them into `brief.md` before planning any job.
-3. **Animation.** a) a live player beside this chat (built once, about 10,000 tokens, then one edit per turn; offer it only where this host has a live HTML surface); b) text: event lines, with the 80x24 screen as the budget says; c) off (Recommended). Unless it is off, the budget too: low (only meaningful updates, the default), medium (up to three real milestones per turn), or creator (every real step, for a live audience; the most tokens).
+3. **Animation.** Where the graph is shown. a) a live player beside this chat (built once, about 10,000 tokens, then one edit per turn; offer it only where this host has a live HTML surface); b) text: event lines, with the 80x24 screen as the effort says; c) off (Recommended): no player and no screen.
 4. **Approach**, for a new plan. a) compare options first (Recommended): the first job is `options` (artifact `options.md`, the possible approaches and the evidence for each), and every other job depends on it; b) the user names the approach.
+5. **Effort.** How much is written down. Asked even when animation is off. a) low (Recommended): status changes only; b) medium: up to three real milestone steps per turn; c) content creator: a step after every real action, in the reply and in `state.md`, even when the graph is off. A view, if one is on, updates at that same rate. Content creator does not turn a graph on.
 
-Skip question 3 when the user already typed `animate`, `graph on`, or `graph off`, and its budget part when they typed `budget <level>`. Record the answers in `brief.md`: `start: resumed` or `fresh`, `animate: chat` for 3a and `off` for 3b and 3c, `approach: compare` or `given` (with `approach_note:`), and `prepped:` with today's date. 3c also writes `graph: off` into `state.md`; the budget goes in `state.md` as `budget:` (leave it out for low). With 3a, build the player as `INSTRUCTIONS.md` says.
+Skip question 3 when the user already typed `animate`, `graph on`, or `graph off`, and question 5 when they typed `budget <level>`. Record the answers in `brief.md`: `start: resumed` or `fresh`, `animate: chat` for 3a and `off` for 3b and 3c, `approach: compare` or `given` (with `approach_note:`), and `prepped:` with today's date. 3c also writes `graph: off` into `state.md`; the effort goes in `state.md` as `budget:` (leave it out for low). With 3a, build the player as `INSTRUCTIONS.md` says. With 3c and 5c, write the step lines and draw nothing.
 
 ## What you do
 
@@ -64,7 +65,7 @@ In `--work-dir` (required):
 - `--deadline TIME` (optional; record in brief.md)
 - `--resume` | `--fresh` | `--new-dir PATH` (optional; answers Prep question 1)
 - `--animate chat|terminal|off` (optional; answers Prep question 3)
-- `--budget low|medium|creator` (optional; the animation's token budget, Prep question 5)
+- `--budget low|medium|creator` (optional; how much detail is recorded, Prep question 5. Separate from `--animate`)
 If a flag is absent, do not assume a value and do not reference any external agent.
 ### Rules
 1. Read `brief.md` and `state.md` first. If either is missing, run init behavior and stop.
@@ -75,13 +76,13 @@ If a flag is absent, do not assume a value and do not reference any external age
 6. GPU jobs: run `ceci resolve-gpu` with the preference map, record its first line in the job's gpu field, and export the CUDA lines it prints for that job only. If it prints no CUDA_VISIBLE_DEVICES for a specific device, follow its stderr note before the job starts.
 7. After every job, update state.md and append exactly one line to log.md. Schedule the next ready job if one exists.
 8. Every status change also appends one event line to the `events:` list in state.md: `<job> <status>`, plus `cela:<ok|pending|stalled|blocked|missing_test>` or `gate:<word>` when they apply. Use `ceci event`.
-9. Animation costs tokens only when you update the view; `budget:` in state.md says how often (Budget in `graph-render.md`). Every step is real work the user reported or pasted. With `animate: chat`, update the player the way `INSTRUCTIONS.md` says. After each update, say in one line what it shows: `view: <done>/<total> done, as of <HH:MM>Z`; when you skip or cannot make an update, say `view not updated` instead.
+9. `budget:` is how much detail is written down (Budget in `graph-render.md`), separate from where the graph is shown. Write the step lines it allows even when the graph is off; content-creator detail with no animation is those lines in the reply, and nothing is drawn. A view costs tokens only when you update it. With `animate: chat`, update the player the way `INSTRUCTIONS.md` says. After each update, say in one line what it shows: `view: <done>/<total> done, as of <HH:MM>Z`; when you skip or cannot make an update, say `view not updated` instead.
 10. When the user types `budget low|medium|creator`, `animate chat|terminal|off`, `graph on|off`, `legend`, `show graph`, or `help` (Commands below), do it before anything else that turn and confirm in one line what changed.
 ### State schema
 ```yaml
 title: string            # optional: the goal in a few words
 graph: on | off | frames # optional: the graph view; default on
-budget: low | medium | creator # optional: how often the view updates; default low
+budget: low | medium | creator # optional: how much detail is recorded; default low. Separate from graph and animate
 jobs:
   - id: string
     goal: string
@@ -100,13 +101,13 @@ feedback:                # optional, last: how results landed, newest last
 ```
 ### Commands
 The user may type these at any point; rule 10 says when to act on them.
-- `budget low|medium|creator` — set `budget:` in state.md (leave it out for low) and say what changes (Budget in `graph-render.md`). In the player, the B key explains the budgets and copies the words to type here.
+- `budget low|medium|creator` — set `budget:` in state.md (leave it out for low). This is how much detail is written down, separate from where the graph is shown, and say what changes (Budget in `graph-render.md`). In the player, the B key explains the budgets and copies the words to type here. Content creator with the graph off writes the step lines and draws nothing.
 - `animate chat|terminal|off` — set `animate:` in brief.md; build or stop the view as rule 9 says. `terminal` is for a coding agent: say so and offer chat or off.
 - `graph on|off`, `legend` — the view's `graph:` header and legend row.
 - `show graph` — the 80x24 screen, once, in a code block, as `graph-render.md` says.
 - `help` — the commands above, and `/cecicela help` for everything else.
 ### Done
-A run ends when the next action is a human gate, the deadline is reached, or no ready jobs remain. Hand back the current state.md, the blank-price line if an offer exists, and the player link when there is one. Then ask once how it landed: good, adjust (the user says what; apply it to this result and show what changed), iterate (one iteration: the next version of this result, one pass of the same work), retry (a different approach, never the same one again), or report a problem with ceciCela (draft a GitHub issue for https://github.com/actviteai/cecicela/issues/new, show it first, and let the user file it). They have 2 minutes (`asked 14:02Z`). No action carries on and records nothing (`no answer in 2 minutes: carry on`). Record the answer, in the user's words, in the `feedback:` list at the end of state.md. At Prep, read the newest feedback there: start the next plan from it and say how.
+A run ends when the next action is a human gate, the deadline is reached, or no ready jobs remain. Hand back the current state.md, the blank-price line if an offer exists, and the player link when there is one. Then ask once how it landed: good, adjust (the user says what; apply it to this result and show what changed), iterate (one iteration: the next version of this result, one pass of the same work), retry (a different approach, never the same one again), or report a problem with ceciCela (draft a GitHub issue for https://github.com/actviteai/cecicela/issues/new, show it first, and let the user file it). Silence carries on and records nothing (`no answer in 2 minutes: carry on`), as `the Questions section` says. Record the answer, in the user's words, in the `feedback:` list at the end of state.md. At Prep, read the newest feedback there: start the next plan from it and say how.
 
 # Playbook: job graph
 
@@ -137,7 +138,7 @@ feedback:
   - "2026-10-27 adjust j3: fewer sources, and none behind a paywall"
 ```
 
-`title:`, `graph:`, and `budget:` are optional header lines before `jobs:`, in that order. `title` is the goal in a few words. `graph` is `on`, `off`, or `frames`; it is absent when it is `on`. `budget` is the animation's token budget (below); absent means `low`. `events:` is an optional list after the jobs, one double-quoted line per item, oldest first. `feedback:` is an optional list after it, in the same form: how each result landed, in the user's words, newest last. It never changes a job.
+`title:`, `graph:`, and `budget:` are optional header lines before `jobs:`, in that order. `title` is the goal in a few words. `graph` is `on`, `off`, or `frames`; it is absent when it is `on`. `budget` is how much detail is recorded (below), separate from where the graph is shown; absent means `low`. `events:` is an optional list after the jobs, one double-quoted line per item, oldest first. `feedback:` is an optional list after it, in the same form: how each result landed, in the user's words, newest last. It never changes a job.
 
 `jobs: []` is the empty graph. A job starts with `  - id:`. Other keys are indented four spaces, in the order above. Flow lists use `[]` or `[a, b]`. A plain value is read as written, spaces included. Use a double-quoted, JSON-escaped string for a value that is empty, is the word `null`, starts with `"` or `[`, or is a list item that contains a comma. `gpu: null` and `cela_gate: null` are the empty values. Paths in `artifact` are relative to `--work-dir`, with no `..` segment, and name a file or directory inside it (not `.`).
 

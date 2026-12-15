@@ -25,8 +25,11 @@ const PLAN_FILES = ['brief.md', 'state.md', 'log.md'];
 const STATE = 'jobs: []\n';
 const GITIGNORE = '# ceci made this work dir; its plan files stay out of git. Delete this file to commit them.\n*\n';
 const GRAPH_MODES = new Set(['on', 'off', 'frames']);
-// The animation's token budget (playbooks/graph.md, Budget): how many step events a job may record.
+// How much detail is recorded (playbooks/graph.md, Budget): how many step events a job may record.
+// Separate from animate: creator detail is allowed with the graph off.
 const BUDGETS = { low: 0, medium: 3, creator: Infinity };
+const ASK_MS = 120000;
+const ASKED = /^(\d{4}-\d\d-\d\dT\d\d:\d\d)Z$/;
 const CELA_RESULTS = { ok: 'COMPLETE', pending: null, stalled: 'STALLED', blocked: 'BLOCKED', missing_test: 'MISSING_TEST' };
 // Allowed status changes (playbooks/graph.md, Status transitions). A job may restate its status.
 const MOVES = {
@@ -43,6 +46,8 @@ const USAGE = `usage: ceci prep --work-dir PATH [--json]
        ceci status --work-dir PATH [--screen [--tick N] | --watch]
        ceci event --work-dir PATH --line TEXT
        ceci feedback --work-dir PATH --verdict good|adjust|iterate|retry|report [--job ID] --note TEXT
+       ceci ask --question TEXT --recommend OPTION
+                --due YYYY-MM-DDTHH:MMZ --recommend OPTION
        ceci log --work-dir PATH --line TEXT
        ceci archive --work-dir PATH [--to NAME] [--keep-brief]
        ceci player --work-dir PATH --out FILE
@@ -64,7 +69,7 @@ and "ask" lists the start questions that apply (playbooks/start.md).`,
   init: `Creates any missing brief.md, state.md, or log.md and never overwrites one. With --start,
 --animate, or --approach it also records those choices and a prepped: time in brief.md, replacing
 only those lines, even when all three files exist. Without them it refuses when all three exist.
---budget sets the animation's token budget in state.md's header (low, medium, creator).
+--budget sets how much detail is recorded in state.md (low, medium, creator). It is separate from --animate: creator records a step after every action even when the graph is off.
 When it creates the work dir inside a git repo, it adds a .gitignore there so the plan stays out
 of commits; a work dir that already exists is left as it is.`,
   status: `Lists ready, running, blocked, and gate jobs; exits 1 if the graph is inconsistent. Warns on
@@ -83,6 +88,10 @@ with an unfinished dependency. A step needs a running job and room in the budget
 none, medium three per job, creator any number. Record a step only after the work happened.
 Each event is stored with the UTC minute it was recorded (@2026-10-27T05:40Z), so the screen can
 say how fresh it is, and printed as stored: that line is what a player's EVENTS array gets.`,
+  ask: `The 2-minute clock for a question (playbooks/ask.md in the cecicela skill). --recommend is the option silence takes.
+With --question, on a terminal (stdin and stdout both TTYs), it prints the question and waits 2 minutes, then prints the line that was typed, or "no answer in 2 minutes: <option>".
+Anywhere else it exits 2 at once and prints asked, due, recommend, question, and "no tty". It does not wait: an agent shell would hide the question until the wait ended.
+--due never waits. It prints "due <option>" once that minute is 2 minutes ago, or "open <option>" while it is not. Pass the asked minute this command printed.`,
   feedback: `Records how a result landed, in the feedback: list at the end of state.md, with the UTC minute:
   good     keep going this way
   adjust   keep the plan, change what the note says
@@ -437,6 +446,40 @@ function minute(date = new Date()) {
   return `${date.toISOString().slice(0, 16)}Z`;
 }
 
+/** The asked minute `ceci ask` prints. Null when it is not YYYY-MM-DDTHH:MMZ. */
+function askedMs(text) {
+  if (typeof text !== 'string' || !ASKED.test(text)) return null;
+  const ms = Date.parse(text);
+  return Number.isNaN(ms) ? null : ms;
+}
+
+/** `due` once ASK_MS has passed since the asked minute, otherwise `open`. */
+function dueState(now, asked) {
+  return now >= asked + ASK_MS ? 'due' : 'open';
+}
+
+/**
+ * One line from stream, or null when ms passes with nothing typed.
+ * The caller decides what null means; this only reads the clock and the stream.
+ */
+function readAnswer(stream, ms) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      stream.removeListener('data', onData);
+      resolve(value);
+    };
+    const timer = setTimeout(() => finish(null), ms);
+    const onData = (buf) => finish(String(buf).split(/\r?\n/, 1)[0]);
+    stream.setEncoding('utf8');
+    stream.resume();
+    stream.on('data', onData);
+  });
+}
+
 /** brief.md's top-level `key: value` lines. Lenient: a value that is not valid YAML stays as written. */
 function briefFields(text) {
   const fields = {};
@@ -760,6 +803,7 @@ function commandWatch(dir) {
       if (seen !== -1) freshAt = tick;
       seen = model.events.length;
     }
+    // Theme is a view setting, and only inside --watch, which the user opened. budget does not open a view.
     if (keys.theme === null) keys.theme = model.budget === 'creator' ? 'ansi' : 'phosphor';
     if (keys.graph) model.graph = keys.graph;
     model.legend = keys.legend;
@@ -972,6 +1016,36 @@ function commandFeedback(args) {
   process.stdout.write(`${line}\n`);
 }
 
+/**
+ * The question clock. --due only reads the time. With --question, a terminal
+ * waits ASK_MS; any other process exits 2 immediately so an agent shell does
+ * not hide the question for two minutes.
+ */
+function commandAsk(args) {
+  const recommend = args.recommend;
+  if (typeof recommend !== 'string' || !recommend.trim() || /[\r\n]/.test(recommend)) die('--recommend is the option silence takes, one line');
+  const option = recommend.trim();
+  if (args.due !== undefined) {
+    if (Array.isArray(args.due)) die('--due takes one UTC minute');
+    const asked = askedMs(args.due);
+    if (asked === null) die('--due is the UTC minute ceci ask printed, as 2026-10-27T14:02Z');
+    process.stdout.write(`${dueState(Date.now(), asked)} ${option}\n`);
+    return;
+  }
+  const question = args.question;
+  if (typeof question !== 'string' || !question.trim() || /[\r\n]/.test(question)) die('--question is the question, one line');
+  const asked = minute();
+  const due = minute(new Date(Date.now() + ASK_MS));
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    process.stdout.write(`asked ${asked}\ndue ${due}\nrecommend: ${option}\nquestion: ${question.trim()}\nno tty\n`);
+    process.exit(2);
+  }
+  process.stdout.write(`${question.trim()}\nRecommended: ${option} (asked ${asked}, due ${due})\n`);
+  return readAnswer(process.stdin, ASK_MS).then((line) => {
+    process.stdout.write(line === null || line.trim() === '' ? `no answer in 2 minutes: ${option}\n` : `${line.trim()}\n`);
+  });
+}
+
 function commandGpu(args) {
   const dir = workDir(args);
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) die(`missing work dir ${dir}`, 1);
@@ -1019,6 +1093,7 @@ function main(argv) {
   else if (command === 'log') commandLog(args);
   else if (command === 'event') commandEvent(args);
   else if (command === 'feedback') commandFeedback(args);
+  else if (command === 'ask') Promise.resolve(commandAsk(args)).catch((err) => die(err.message));
   else if (command === 'archive') commandArchive(args);
   else if (command === 'player') commandPlayer(args);
   else if (command === 'resolve-gpu') commandGpu(args);
@@ -1046,5 +1121,5 @@ if (require.main === module) {
   main(process.argv.slice(2));
 }
 else {
-  module.exports = { briefFields, chooseGpu, compact, fillPlayer, formatState, parseDoc, parsePrefs, parseState, prepReport, screen, screenModel, setBriefFields };
+  module.exports = { ASK_MS, askedMs, briefFields, chooseGpu, compact, dueState, fillPlayer, formatState, parseDoc, parsePrefs, parseState, prepReport, readAnswer, screen, screenModel, setBriefFields };
 }

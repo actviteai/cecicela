@@ -35,14 +35,17 @@ trouble and cela keep the same title bar, log panel, and footer. trouble's centr
 
 ## Budget
 
-`budget:` in `state.md` (after `graph:`) is how often you update the view, and that is all the animation costs: the spinner, packets, blink, typing, and the NOW ticker are drawn by the player for free. The user sets it with ceci's start question or by typing `budget low`, `budget medium`, or `budget creator`. The default is `low`. trouble and cela keep it for the conversation.
+`budget:` in `state.md` (after `graph:`) is how much detail is written down. It is separate from where the graph is shown. The user sets it with ceci's start question or by typing `budget low`, `budget medium`, or `budget creator`, including when they chose no animation. The default is `low`. trouble and cela keep it for the conversation. With the graph off, write the lines below and draw nothing: no player, no text screen, no colours. Content-creator detail is those lines.
+
+The spinner, packets, blink, typing, and the NOW ticker are drawn by the player for free, and only while a view is open.
 
 | | low | medium | creator |
 | --- | --- | --- | --- |
-| Event lines | state changes only: job status, posteriors and votes, checklist items | plus up to three `step` lines per turn, at real milestones | plus a `step` line for every real thing that happened this turn |
+| Event lines | state changes only: job status, posteriors and votes, checklist items | plus up to three `step` lines per turn, at real milestones | plus a `step` line for every real thing that happened this turn, graph on or off |
 | Player, when built | one edit per turn that changed something, appending that turn's lines | the same | the same |
-| Text screen, without a player | only when the user asks | when the graph's shape changes | every turn that changed something (about 600 tokens each) |
-| What the screen adds | nothing | the NOW ticker: the newest step | the ticker, step counts on running boxes, and, in the player, effects on real changes only: the newest event's job flashes, a job that just finished throws sparks, the title cycles colours; the ansi theme by default |
+| Text screen, when the graph is on and there is no player | only when the user asks | when the graph's shape changes | every turn that changed something (about 600 tokens each) |
+| When the graph is off | the event lines only | the event lines, including the milestone steps | the event lines, including a step for every real thing. Nothing is drawn |
+| What an open screen adds | nothing | the NOW ticker: the newest step | the ticker, step counts on running boxes, and, in the player, effects on real changes only: the newest event's job flashes, a job that just finished throws sparks, the title cycles colours; the ansi theme, and only while that view is open |
 
 A step is honest at every budget:
 
@@ -56,7 +59,7 @@ A step is honest at every budget:
 
 ## The player
 
-The player's bottom row is its only key panel; each `[X]` is also a button: G graph, L legend, B budget, T theme (phosphor, amber, or ansi: the 16-colour BBS palette with box-drawing lines), space pause, R replay the events from the first, - + speed. B opens a panel that explains the three budgets and copies `budget <level>` for the user to paste here: the page cannot change how often you update it, only the chat can. Its footer shows the newest event's minute and its age (`05:40Z 12m ago`), so a page you have not updated looks stale instead of current.
+The player's bottom row is its only key panel; each `[X]` is also a button: G graph, L legend, B budget, T theme (phosphor, amber, or ansi: the 16-colour BBS palette with box-drawing lines), space pause, R replay the events from the first, - + speed. B opens a panel that explains the three budgets and copies `budget <level>` for the user to paste here: the page cannot change how much is written down, only the chat can. The budget does not turn the graph on. Its footer shows the newest event's minute and its age (`05:40Z 12m ago`), so a page you have not updated looks stale instead of current.
 
 After each update, say in one line what it now shows: `view: <done>/<total> done, as of <HH:MM>Z` (leave out `as of` when no event is stamped). When the budget skips an update, or you cannot make one, say `view not updated`. Never let the page show a state that `state.md` does not have.
 

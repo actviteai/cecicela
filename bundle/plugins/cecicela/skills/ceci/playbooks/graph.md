@@ -25,7 +25,7 @@ feedback:
   - "2026-10-27 adjust j3: fewer sources, and none behind a paywall"
 ```
 
-`title:`, `graph:`, and `budget:` are optional header lines before `jobs:`, in that order. `title` is the goal in a few words. `graph` is `on`, `off`, or `frames`; it is absent when it is `on`. `budget` is the animation's token budget (below); absent means `low`. `events:` is an optional list after the jobs, one double-quoted line per item, oldest first. `feedback:` is an optional list after it, in the same form: how each result landed, in the user's words, newest last. It never changes a job.
+`title:`, `graph:`, and `budget:` are optional header lines before `jobs:`, in that order. `title` is the goal in a few words. `graph` is `on`, `off`, or `frames`; it is absent when it is `on`. `budget` is how much detail is recorded (below), separate from where the graph is shown; absent means `low`. `events:` is an optional list after the jobs, one double-quoted line per item, oldest first. `feedback:` is an optional list after it, in the same form: how each result landed, in the user's words, newest last. It never changes a job.
 
 `jobs: []` is the empty graph. A job starts with `  - id:`. Other keys are indented four spaces, in the order above. Flow lists use `[]` or `[a, b]`. A plain value is read as written, spaces included. Use a double-quoted, JSON-escaped string for a value that is empty, is the word `null`, starts with `"` or `[`, or is a list item that contains a comma. `gpu: null` and `cela_gate: null` are the empty values. Paths in `artifact` are relative to `--work-dir`, with no `..` segment, and name a file or directory inside it (not `.`).
 
@@ -106,16 +106,18 @@ What each view costs you (the model):
 
 ## Budget
 
-`budget:` in state.md sets how often you update the graph view, and that is all the animation costs: the spinner, packets, blink, typing, and ticker are computed by the renderer and cost no tokens at any budget. The default is `low`. Set it with `ceci init --budget`, the `--budget` flag, or when the user asks.
+`budget:` in state.md is how much of the run is written down. It is separate from where the graph is shown (`animate:` in brief.md, and `graph:`). The default is `low`. Set it with `ceci init --budget`, the `--budget` flag, or when the user asks. Content-creator detail with the graph off is a step after every action in the reply and in `events:`. Nothing is drawn, and no theme is applied.
+
+The spinner, packets, blink, typing, and ticker are computed by the renderer and cost no tokens. They run only while a view is open.
 
 | | low | medium | creator |
 | --- | --- | --- | --- |
-| Step events (`<job> step ...`) | none | up to 3 per job, at real milestones | one after every action on a running job |
-| Update the player (`animate: chat`) | when a job ends (done, gate, blocked) and at a stop | also when a job starts and after each step | after every event |
-| What the screen adds | nothing | the NOW ticker: the newest step | the ticker, step counts on running boxes, and effects on real changes: the job of the newest event flashes, a job that just finished throws sparks, the title cycles colours; the ansi theme by default |
-| Rough cost per job | one publish | up to five publishes and three steps | a step and a publish per action |
+| Step events (`<job> step ...`) | none | up to 3 per job, at real milestones | one after every action on a running job, graph on or off |
+| Update a view, only when one is open | when a job ends (done, gate, blocked) and at a stop | also when a job starts and after each step | after every event |
+| What an open screen adds | nothing | the NOW ticker: the newest step | the ticker, step counts on running boxes, and effects on real changes: the job of the newest event flashes, a job that just finished throws sparks, the title cycles colours; the ansi theme, and only while that view is open |
+| When `animate: off` | status lines only | those, plus the milestone steps, in the reply | a step line after every action, in the reply. No player, no screen, no colours |
 
-`ceci event` enforces the step column: it refuses a step under `low` and a fourth step on a job under `medium`.
+`ceci event` enforces the step column: it refuses a step under `low` and a fourth step on a job under `medium`. `animate: off` does not change that cap.
 
 Honest at every budget:
 
@@ -126,7 +128,7 @@ Honest at every budget:
 
 ## Player
 
-`animate: chat` means a page beside the conversation that shows this graph. Update it the first way this host allows, and only when the budget says:
+`animate: chat` means a page beside the conversation that shows this graph. Do not build it when `animate` is `off`, at any budget. Update it the first way this host allows, and only when the budget says:
 
 1. **By path.** When a tool shows a local file to the user as a page (Claude Code's artifact publish, a chat app's file preview that renders HTML), run `ceci player --work-dir PATH --out PATH/graph-player.html` and show that same path again. The URL stays the same and the page never passes through you.
 2. **Built once, then edited.** When no tool shows a file by path but you can create a live HTML document in the reply (a chat artifact or canvas), build it once from the file `ceci player` wrote. That is the only time the page passes through you, about 10,000 tokens. Each later update appends, above the `// append new event lines above this one` marker in its `EVENTS` array, exactly the lines `ceci event` printed, one quoted line each. Never rebuild it in the same conversation.

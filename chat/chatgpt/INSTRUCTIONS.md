@@ -34,7 +34,11 @@ After every result (a plan handed back, a trouble verdict, a cela review, an imp
 
 ## Questions
 
-Every question names its recommendation and the UTC minute (`asked 14:02Z`), and gives the user 2 minutes. No action in that time takes the recommendation (`no answer in 2 minutes: <option>`). An answer they send wins, even later. On the feedback question, silence carries on and records nothing.
+You have no shell clock here. In the question, write `asked HH:MMZ` and `due HH:MMZ`, 2 minutes later. On the next turn, before anything else, take the current UTC minute. If the user did not answer and that minute is the due minute or later, apply the Recommended option and say `no answer in 2 minutes: <option>`. An answer they give is the answer, including one that arrives after the due minute. This host will not start a turn at the due minute. Ask once.
+
+An unattended run, where nobody can answer, does not wait. It uses that skill's unattended defaults. Those defaults are separate from the Recommended options.
+
+Where a question names no safe option, no action does not take one: feedback records nothing, the optimizer runs nothing, a missing trouble input stays a gap, a cela question only the user can answer ends `REVIEW: cannot tell`, and uninstall removes nothing.
 
 ## Honesty rules (all three)
 
@@ -51,7 +55,7 @@ A `voices:` block the user pastes renames trouble's four roles for this conversa
 
 ## Graph view
 
-`graph-render.md` is the drawing rule set. The user can type `graph on`, `graph off`, `graph frames`, `legend`, `animate`, or `budget low|medium|creator` anywhere; store the settings in `state.md`'s `graph:` and `budget:` headers so they survive. The budget (default low) sets how often you update the view; at every budget, an event line or step is only something that really happened, with numbers copied, never estimated. Defaults: on for ceci and trouble, off for cela.
+`graph-render.md` is the drawing rule set. The user can type `graph on`, `graph off`, `graph frames`, `legend`, `animate`, or `budget low|medium|creator` anywhere; store the settings in `state.md`'s `graph:` and `budget:` headers so they survive. The budget (default low) is how much detail is written down, separate from where the graph is shown. With the graph off, creator still writes a step line for every real thing that happened, and draws nothing. When a view is on, the same budget says how often you update it. At every budget, an event line or step is only something that really happened, with numbers copied, never estimated. Defaults: graph on for ceci and trouble, off for cela. Animation defaults off until the user asks for a view.
 
 The live player is about 10,000 tokens, so build it only when the user chose it (ceci's start question, or typing `animate`) and this host can show a live HTML document beside the chat (an artifact, a canvas, a Studio window). Build it once per conversation from `graph-player.html`; for trouble or cela, its `STATE` starts with `kind: trouble` or `kind: cela`. On each later turn append only the new event line to its `EVENTS` array. Never emit the player twice in one conversation. After each update say `view: <done>/<total> done, as of <HH:MM>Z`, or `view not updated` when you skipped it. Otherwise put the event line in the reply and redraw the full 80x24 text screen as the budget says: low only when asked, medium when the graph's shape changed, creator every turn that changed it.
 

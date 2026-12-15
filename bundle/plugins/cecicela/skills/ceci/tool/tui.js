@@ -40,12 +40,12 @@
   // In a chat without a player, nothing is clickable: the footer names what to type.
   var CHAT_FOOTER = ' type: help  budget <level>  animate  graph on|off  legend';
   var LEGEND = ' LEGEND +--+ pending  +==+ done  |/-\\ running  ! GATE waiting  * packet --> deps';
-  // How often the model updates the view (playbooks/graph.md, Budget). The drawing itself costs no tokens.
+  // How much detail is recorded (playbooks/graph.md, Budget). Separate from whether a view is open.
   var BUDGETS = ['low', 'medium', 'creator'];
   var BUDGET_INFO = {
     low: 'status changes only (the fewest tokens)',
     medium: 'plus up to 3 real milestones per job, NOW line',
-    creator: 'every real step, with live-audience effects',
+    creator: 'every real step, even with the graph off',
   };
   var THEMES = ['phosphor', 'amber', 'ansi'];
   var STAMP = /^@(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?Z)$/;
@@ -736,12 +736,12 @@
       return ' ' + (panel.sel === b ? '>' : ' ') + ' ' + pad(b, 9) + BUDGET_INFO[b] + (model.budget === b ? '  [now]' : '');
     })).concat([
       '',
-      ' The drawing is free; the budget is how often the view is updated.',
+      ' Detail is recorded at every budget, even when no graph is shown.',
       ' Every budget shows only real work; a lower one shows less.',
       ' ' + (panel.note || ''),
       ' [Up/Down] choose  [Enter] ' + (panel.action || 'select') + '  [B] close',
     ]);
-    var title = '+-- budget: how often the view is updated ';
+    var title = '+-- budget: how much detail is recorded ';
     cv.text(x0, y0, title + new Array(w - title.length).join('-') + '+', 'b', 'L');
     rows.forEach(function (text, i) {
       var y = y0 + 1 + i;

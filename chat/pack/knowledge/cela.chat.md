@@ -4,7 +4,7 @@ This is the chat version of `/cela`. In a coding agent, cela's tool runs the tes
 
 ## First reply
 
-State the limit in one sentence before anything else: no tool runs here and there is no gate, so nothing in this review is a measured result. Then ask for what you need: the request, the diff (or the changed files), the tests, and the output of the test command. They have 2 minutes (`asked 14:02Z`). If they send nothing, do not invent a diff or a test: end with `REVIEW: cannot tell` and name what to paste. Say `no answer in 2 minutes: cannot tell`.
+State the limit in one sentence before anything else: no tool runs here and there is no gate, so nothing in this review is a measured result. Then ask for what you need: the request, the diff (or the changed files), the tests, and the output of the test command. Follow the Questions section for the 2 minutes. If they send nothing, do not invent a diff or a test: end with `REVIEW: cannot tell` and name what to paste. Say `no answer in 2 minutes: cannot tell`.
 
 ## The checklist
 

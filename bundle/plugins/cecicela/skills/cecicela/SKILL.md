@@ -32,7 +32,7 @@ If nothing fits, say so in one line and do not invent a fourth workflow.
 
 ## Hand off
 
-State which skill and why in one sentence, then load that skill and follow it for this task. When handing off to `/ceci`, pass along any `--resume`, `--fresh`, `--new-dir PATH`, `--animate chat|terminal|off`, or `--budget low|medium|creator` the user typed. ceci asks about an existing plan and the animation before it starts. In Claude Code a plugin namespaces its skills: from the ceciCela plugin they are `/cecicela:ceci`, `/cecicela:cela`, and `/cecicela:trouble`; the short names work when nothing else claims them.
+State which skill and why in one sentence, then load that skill and follow it for this task. When handing off to `/ceci`, pass along any `--resume`, `--fresh`, `--new-dir PATH`, `--animate chat|terminal|off`, or `--budget low|medium|creator` the user typed. ceci asks about an existing plan, where the graph is shown, and how much detail to record before it starts. Effort and the graph are separate: content-creator detail is allowed with no animation. In Claude Code a plugin namespaces its skills: from the ceciCela plugin they are `/cecicela:ceci`, `/cecicela:cela`, and `/cecicela:trouble`; the short names work when nothing else claims them.
 
 ## Review what is remembered
 
@@ -64,18 +64,19 @@ Front door
   /cecicela uninstall        remove ceciCela: everywhere, from one directory, or from the web apps
 
 While ceci runs, type any time
-  budget low|medium|creator     how often the view updates (low: fewest tokens)
-  animate chat|terminal|off     where the graph shows
+  budget low|medium|creator     how much is written down (low, medium, creator). Separate from the graph
+  animate chat|terminal|off     where the graph shows. Off still allows content-creator detail
   graph on|off   legend   show graph   help
 
 In the player and in ceci status --watch, the keys are on the bottom row; B is the budget.
-A question names its recommendation. You have 2 minutes; no answer takes it.
+A question names its recommendation. You have 2 minutes; on a terminal, it waits. If you do nothing, that recommendation is used.
+Where there is no safe recommendation, nothing is chosen: feedback records nothing, the optimizer runs nothing, and uninstall removes nothing.
 Each command line has its own manual:  ceci help | cela --help | trouble --help
 ```
 
 ## Questions
 
-When you ask the user anything (the start menu, a Prep question, the optimizer's choice, feedback, uninstall), follow `playbooks/ask.md`. Name the Recommended option and the UTC minute, and give them 2 minutes.
+When you ask the user anything (the start menu, a Prep question, the optimizer's choice, feedback, uninstall), follow `playbooks/ask.md`. Run `ceci ask` as it says. Do not count the 2 minutes yourself.
 
 ## Feedback
 
@@ -88,7 +89,7 @@ After every result (a ceci run handing back, a trouble verdict, a cela review, a
 - `/cecicela status`: run `cecicela status` if the command exists, and show where each skill is installed. If it does not exist, say the bundle CLI is not installed.
 - `/cecicela install`: tell the user to run `npx --yes @actvite/cecicela install --all` in a terminal, then restart the agent session. Do not run an install yourself.
 - `/cecicela update`: tell the user to run `npx --yes @actvite/cecicela@latest update`, then restart the session.
-- `/cecicela uninstall`: ask where, with the host's question tool, then give the matching step. Uninstall always removes /ceci, /cela, /trouble, and /cecicela together, and only what ceciCela wrote. There is no Recommended option: on silence, remove nothing (`no answer in 2 minutes: not removed`).
+- `/cecicela uninstall`: ask where, with the host's question tool, then give the matching step. Uninstall always removes /ceci, /cela, /trouble, and /cecicela together, and only what ceciCela wrote. There is no Recommended option. Silence follows `playbooks/ask.md`: remove nothing (`no answer in 2 minutes: not removed`).
   1. **Everywhere on this machine**: every agent's skills folder, the Claude `/cela` command, and the cela engine. Run `npx --yes @actvite/cecicela@latest uninstall --all` in a terminal. `--dry-run` first lists what would go; the cela memory (`~/.cela`) is kept unless `--purge` is added.
   2. **Just one directory**: what `cela init` wrote in a project (its bridges, skill folders, and the Claude Code Stop hook). Ask for the path (the current directory if the user says so), then run `npx --yes @actvite/cecicela@latest uninstall --dir <path>`. Its `.cela/` records are kept unless `--purge` is added.
   3. **Just the web apps**: a command line cannot reach them. Give these steps: Claude (claude.ai and the desktop app): Settings → Capabilities → Skills, delete ceci, cela, trouble, and cecicela, and delete a ceciCela Project from its menu. ChatGPT and Grok: delete the ceciCela Project from its menu. Microsoft 365 Copilot: remove the ceciCela agent (Teams: Apps → Manage your apps); an agent the organization deployed is removed by its admin. `npx --yes @actvite/cecicela uninstall --web` prints the same steps.

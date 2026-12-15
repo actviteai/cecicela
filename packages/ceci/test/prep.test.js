@@ -235,8 +235,47 @@ test('prep questions name a recommendation and give the user 2 minutes', () => {
     assert.ok(start.includes(option), option);
   }
   assert.match(start, /2 minutes/);
-  assert.match(start, /no answer in 2 minutes/);
+  assert.match(start, /playbooks\/ask\.md/);
+  assert.match(start, /ceci ask/);
+  assert.match(start, /asked even when Q3 is No/);
+  assert.match(start, /even when the graph is off/);
+  assert.doesNotMatch(start, /skipped when Q3 is No/);
+  assert.doesNotMatch(start, /animation use/);
   assert.match(start, /An unattended run does not use this rule/);
+  assert.match(start, /budget low, approach compare/);
+});
+
+test('ceci ask reads the clock and does not wait when there is no terminal', async () => {
+  const { ASK_MS, askedMs, dueState, readAnswer } = require('../skill/tool/ceci.js');
+  const { Readable } = require('stream');
+  assert.equal(ASK_MS, 120000);
+  const asked = askedMs('2026-10-27T14:02Z');
+  assert.equal(dueState(asked + ASK_MS - 1, asked), 'open');
+  assert.equal(dueState(asked + ASK_MS, asked), 'due');
+  assert.equal(askedMs('14:02Z'), null);
+  const quiet = new Readable({ read() {} });
+  const started = Date.now();
+  assert.equal(await readAnswer(quiet, 30), null);
+  assert.ok(Date.now() - started < 500, 'a short wait is the timeout, not a hang');
+  const loud = new Readable({ read() {} });
+  const pending = readAnswer(loud, 1000);
+  loud.push('yes please\n');
+  assert.equal(await pending, 'yes please');
+
+  const begun = Date.now();
+  const res = run(['ask', '--question', 'Show the graph?', '--recommend', 'No']);
+  assert.equal(res.status, 2);
+  assert.ok(Date.now() - begun < 2000, 'no terminal means no 2-minute wait');
+  assert.match(res.stdout, /^asked (\d{4}-\d\d-\d\dT\d\d:\d\dZ)\ndue (\d{4}-\d\d-\d\dT\d\d:\d\dZ)\nrecommend: No\nquestion: Show the graph\?\nno tty\n$/);
+  const [, at, due] = res.stdout.match(/asked (\S+)\ndue (\S+)/);
+  assert.equal(askedMs(due) - askedMs(at), ASK_MS);
+  assert.match(run(['ask', '--due', '2020-01-01T00:00Z', '--recommend', 'Low']).stdout, /^due Low\n/);
+  const later = new Date(Date.now() + 10 * 60 * 1000).toISOString().slice(0, 16) + 'Z';
+  assert.match(run(['ask', '--due', later, '--recommend', 'Low']).stdout, /^open Low\n/);
+  assert.equal(run(['ask', '--due', later, '--recommend', 'Low']).status, 0);
+  assert.notEqual(run(['ask', '--due', 'tomorrow', '--recommend', 'Low']).status, 0);
+  assert.notEqual(run(['ask', '--recommend', 'Low']).status, 0, 'a question, or a due minute');
+  assert.match(run(['help', 'ask']).stdout, /does not wait/);
 });
 
 test('event stores the line with its UTC minute and prints it, for a page built once to append', () => {

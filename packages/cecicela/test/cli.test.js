@@ -52,7 +52,8 @@ test('the front-door skill routes and never installs', () => {
   for (const name of ['/ceci', '/cela', '/trouble']) assert.ok(skill.includes(name), name);
   assert.match(skill, /Never install, update, or remove anything/);
   for (const text of [skill, fs.readFileSync(path.join(ROOT, 'agents', 'cecicela.agent.md'), 'utf8')]) {
-    assert.match(text, /ceci asks about an existing plan and the animation before it starts\./);
+    assert.match(text, /ceci asks about an existing plan, where the graph is shown, and how much detail to record before it starts\./);
+    assert.match(text, /Effort and the graph are separate/);
     assert.match(text, /--resume.*--fresh.*--animate/);
   }
 });
@@ -87,7 +88,17 @@ test('the front door offers a start menu, a help card, prompt tuning, and feedba
   const agent = fs.readFileSync(path.join(ROOT, 'agents', 'cecicela.agent.md'), 'utf8');
   assert.match(agent, /load the `cecicela` skill: it offers the start menu/);
   assert.match(agent, /good, adjust, iterate \(one iteration of the same work\), retry another way, or report/);
-  assert.match(agent, /2 minutes, then the recommendation/);
+  assert.match(agent, /ceci ask` reads the 2 minutes, then the recommendation, except where that playbook names no safe option/);
+  assert.match(ask, /ceci ask/);
+  assert.match(ask, /no answer in 2 minutes: not run/);
+  assert.match(ask, /no answer in 2 minutes: not removed/);
+  assert.match(ask, /does not fire the default/);
+  assert.match(card, /records nothing/);
+  assert.match(card, /runs nothing/);
+  assert.match(card, /removes nothing/);
+  assert.doesNotMatch(card, /no answer takes it/);
+  assert.match(card, /Separate from the graph/);
+  assert.match(card, /content-creator detail/);
 });
 
 test('npm pack ships the CLI, the front door, the Copilot agent, and the vendored core', () => {

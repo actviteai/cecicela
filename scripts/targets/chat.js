@@ -54,6 +54,14 @@ function section(md, heading) {
 const skill = (name, rel = 'SKILL.md') => read(REPO, 'packages', name, 'skill', rel);
 const demote = (md) => md.replace(/^(#{1,5}) /gm, '#$1 ');
 
+/** Chat has no `ceci ask`. This is the only chat wording of the clock; ask.md holds the terminal one. */
+const CHAT_CLOCK = [
+  'You have no shell clock here. In the question, write `asked HH:MMZ` and `due HH:MMZ`, 2 minutes later. On the next turn, before anything else, take the current UTC minute. If the user did not answer and that minute is the due minute or later, apply the Recommended option and say `no answer in 2 minutes: <option>`. An answer they give is the answer, including one that arrives after the due minute. This host will not start a turn at the due minute. Ask once.',
+  '',
+  'An unattended run, where nobody can answer, does not wait. It uses that skill\'s unattended defaults. Those defaults are separate from the Recommended options.',
+].join('\n');
+const CHAT_QUESTIONS = `${CHAT_CLOCK}\n\nWhere a question names no safe option, no action does not take one: feedback records nothing, the optimizer runs nothing, a missing trouble input stays a gap, a cela question only the user can answer ends \`REVIEW: cannot tell\`, and uninstall removes nothing.`;
+
 /** The audit checklist with every tool step turned into what the user pasted. */
 function chatAudit(md) {
   const out = md
@@ -66,7 +74,7 @@ function chatAudit(md) {
 /** The typed commands as chat carries them out: by editing the files it hands back. */
 const CHAT_COMMANDS = `## Commands
 The user may type these at any point; rule 10 says when to act on them.
-- \`budget low|medium|creator\` — set \`budget:\` in state.md (leave it out for low) and say what changes (Budget in \`graph-render.md\`). In the player, the B key explains the budgets and copies the words to type here.
+- \`budget low|medium|creator\` — set \`budget:\` in state.md (leave it out for low). This is how much detail is written down, separate from where the graph is shown, and say what changes (Budget in \`graph-render.md\`). In the player, the B key explains the budgets and copies the words to type here. Content creator with the graph off writes the step lines and draws nothing.
 - \`animate chat|terminal|off\` — set \`animate:\` in brief.md; build or stop the view as rule 9 says. \`terminal\` is for a coding agent: say so and offer chat or off.
 - \`graph on|off\`, \`legend\` — the view's \`graph:\` header and legend row.
 - \`show graph\` — the 80x24 screen, once, in a code block, as \`graph-render.md\` says.
@@ -80,8 +88,9 @@ function chatCeci(md) {
   if (at === -1 || next === -1) throw new Error('ceci protocol has no Commands section');
   const out = dropSection(md.slice(0, at + 1) + CHAT_COMMANDS + md.slice(next + 1), 'Prep')
     .replace(/^## Playbooks\n(?:- `playbooks\/.*\n)+/m, '')
-    .replace(/^9\. Animation .*\n/m, '9. Animation costs tokens only when you update the view; `budget:` in state.md says how often (Budget in `graph-render.md`). Every step is real work the user reported or pasted. With `animate: chat`, update the player the way `INSTRUCTIONS.md` says. After each update, say in one line what it shows: `view: <done>/<total> done, as of <HH:MM>Z`; when you skip or cannot make an update, say `view not updated` instead.\n')
-    .replace(/Record the answer, in the user's words, with `ceci feedback`\. At Prep, `ceci prep` shows the newest feedback: start the next run from it and say how\./, 'Record the answer, in the user\'s words, in the `feedback:` list at the end of state.md. At Prep, read the newest feedback there: start the next plan from it and say how.');
+    .replace(/^9\. Animation .*\n/m, '9. `budget:` is how much detail is written down (Budget in `graph-render.md`), separate from where the graph is shown. Write the step lines it allows even when the graph is off; content-creator detail with no animation is those lines in the reply, and nothing is drawn. A view costs tokens only when you update it. With `animate: chat`, update the player the way `INSTRUCTIONS.md` says. After each update, say in one line what it shows: `view: <done>/<total> done, as of <HH:MM>Z`; when you skip or cannot make an update, say `view not updated` instead.\n')
+    .replace(/Record the answer, in the user's words, with `ceci feedback`\. At Prep, `ceci prep` shows the newest feedback: start the next run from it and say how\./, 'Record the answer, in the user\'s words, in the `feedback:` list at the end of state.md. At Prep, read the newest feedback there: start the next plan from it and say how.')
+    .replaceAll('../cecicela/playbooks/ask.md', 'the Questions section');
   if (/ceci (prep|player|archive|feedback|init)|AskUserQuestion|--watch/.test(out)) throw new Error('chat ceci protocol still names a CLI-only start step');
   return out;
 }
@@ -95,11 +104,13 @@ function chatGraph(md) {
 
 /** The questions playbook without the coding agent's cela command. */
 function chatAsk(md) {
-  const out = md.replace(
-    '- A cela question only the user can answer, on silence: `T note blocker` and stop. Say `no answer in 2 minutes: blocked`. In chat, end `REVIEW: cannot tell` and name what to paste.',
-    '- A cela question only the user can answer, on silence: end `REVIEW: cannot tell` and name what to paste. Say `no answer in 2 minutes: cannot tell`.',
-  );
-  if (/\bT note\b|ceci\.js/.test(out)) throw new Error('chat questions playbook still names a tool step');
+  const out = md
+    .replace(/<!-- clock -->\n[\s\S]*?\n<!-- \/clock -->/, CHAT_CLOCK)
+    .replace(
+      '- A cela question only the user can answer, on silence: `T note blocker` and stop. Say `no answer in 2 minutes: blocked`. In chat, end `REVIEW: cannot tell` and name what to paste.',
+      '- A cela question only the user can answer, on silence: end `REVIEW: cannot tell` and name what to paste. Say `no answer in 2 minutes: cannot tell`.',
+    );
+  if (/<!-- clock|ceci ask|\bT note\b|ceci\.js/.test(out)) throw new Error('chat questions playbook still names a tool step');
   return out;
 }
 
@@ -165,7 +176,7 @@ function knowledge() {
     '',
     '---',
     '',
-    body(skill('trouble')).trim(),
+    body(skill('trouble')).trim().replaceAll('../cecicela/playbooks/ask.md', 'the questions playbook'),
     '',
   ].join('\n')));
   files.set('graph-render.md', text(read(SRC, 'graph-render.md')));
@@ -219,6 +230,8 @@ function instructions(host) {
       .replace('read `help.md` and reply', 'load the help skill and reply')
       .replace(/`cecicela\.chat\.md`/g, 'the cecicela skill');
   }
+  if (!t.includes('<!-- questions -->')) throw new Error('INSTRUCTIONS.md has no questions marker');
+  t = t.replace('<!-- questions -->', CHAT_QUESTIONS);
   const out = `${t}\n\nPack: ceciCela ${version}.\n`;
   if (out.length > LIMITS[host]) throw new Error(`chat/${host}: instructions are ${out.length} characters; the limit is ${LIMITS[host]}`);
   return out;

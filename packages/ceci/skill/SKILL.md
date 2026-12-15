@@ -19,12 +19,12 @@ In `--work-dir` (required):
 - `--deadline TIME` (optional; record in brief.md)
 - `--resume` | `--fresh` | `--new-dir PATH` (optional; answers Prep question 1)
 - `--animate chat|terminal|off` (optional; answers Prep question 3)
-- `--budget low|medium|creator` (optional; the animation's token budget, Prep question 5)
+- `--budget low|medium|creator` (optional; how much detail is recorded, Prep question 5. Separate from `--animate`)
 If a flag is absent, do not assume a value and do not reference any external agent.
 ## Prep
 Before rule 1, every run, follow `playbooks/start.md`:
 1. Run `ceci prep --work-dir PATH --json`. It only reads.
-2. Ask the questions it lists in `ask` that no flag already answers, all in one AskUserQuestion call (at most four; when five remain, ask the budget right after, and only if the animation is on). Without that tool, ask them in plain text in one message.
+2. Ask the questions it lists in `ask` that no flag already answers, all in one AskUserQuestion call (at most four; when five remain, ask the effort right after). Ask the effort even when the animation is off. Without that tool, ask them in plain text in one message. The 2 minutes are `../cecicela/playbooks/ask.md`.
 3. Record the answers with `ceci init --work-dir PATH --start ... --animate ... [--approach ...] [--budget ...]`, then go on to rule 1.
 Unattended (nobody can answer): new plan, archive the old one with `ceci archive --keep-brief`, keep the brief, animation off, budget low, approach compare. Say these choices in the run's first line. A scheduled run that should continue its plan passes `--resume`.
 ## Rules
@@ -36,13 +36,13 @@ Unattended (nobody can answer): new plan, archive the old one with `ceci archive
 6. GPU jobs: run `ceci resolve-gpu` with the preference map, record its first line in the job's gpu field, and export the CUDA lines it prints for that job only. If it prints no CUDA_VISIBLE_DEVICES for a specific device, follow its stderr note before the job starts.
 7. After every job, update state.md and append exactly one line to log.md. Schedule the next ready job if one exists.
 8. Every status change also appends one event line to the `events:` list in state.md: `<job> <status>`, plus `cela:<ok|pending|stalled|blocked|missing_test>` or `gate:<word>` when they apply. Use `ceci event`.
-9. Animation costs tokens only when you update the view; `budget:` in state.md says how often (Budget in `playbooks/graph.md`: which `step` events to write and when to update). Every step is real work already done, with numbers copied from its output. With `animate: chat`, update the player the one way this host allows (Player in `playbooks/graph.md`): by path when a tool shows a local file as a page, else by appending the lines `ceci event` printed to the page you built once. After each update, say in one line what it shows: `view: <done>/<total> done, as of <HH:MM>Z`; when you skip or cannot make an update, say `view not updated` instead. With `animate: terminal`, print `node <this skill>/tool/ceci.js status --work-dir PATH --watch` once for the user; never run `--watch` yourself, it does not exit. Check the graph with plain `ceci status`; run `--screen` only when the user asks to see it.
+9. Animation is where the graph is shown, and it costs tokens only when you update a view. `budget:` is separate: how much detail is written down (Budget in `playbooks/graph.md`), including which `step` events to write when `animate` is `off`. Content-creator detail with no animation is a step after every action, in the reply, and no player and no screen. Every step is real work already done, with numbers copied from its output. With `animate: chat`, update the player the one way this host allows (Player in `playbooks/graph.md`): by path when a tool shows a local file as a page, else by appending the lines `ceci event` printed to the page you built once. After each update, say in one line what it shows: `view: <done>/<total> done, as of <HH:MM>Z`; when you skip or cannot make an update, say `view not updated` instead. With `animate: terminal`, print `node <this skill>/tool/ceci.js status --work-dir PATH --watch` once for the user; never run `--watch` yourself, it does not exit. Check the graph with plain `ceci status`; run `--screen` only when the user asks to see it.
 10. When the user types `budget low|medium|creator`, `animate chat|terminal|off`, `graph on|off`, `legend`, `show graph`, or `help` (Commands below), do it before anything else that turn and confirm in one line what changed.
 ## State schema
 ```yaml
 title: string            # optional: the goal in a few words
 graph: on | off | frames # optional: the graph view; default on
-budget: low | medium | creator # optional: how often the view updates; default low
+budget: low | medium | creator # optional: how much detail is recorded; default low. Separate from graph and animate
 jobs:
   - id: string
     goal: string
@@ -70,6 +70,7 @@ The skill uses `tool/ceci.js` (zero-dependency Node):
 - `ceci log --work-dir PATH --line TEXT`
 - `ceci archive --work-dir PATH [--to NAME] [--keep-brief]` — moves brief.md, state.md, log.md, and every artifact state.md names into `runs/<UTC time>/`. Never deletes; refuses an existing destination; prints the new path.
 - `ceci player --work-dir PATH --out FILE` — writes the self-contained graph player for the current state.md.
+- `ceci ask --question TEXT --recommend OPTION` — the 2-minute clock. On a terminal it waits; anywhere else it exits 2 at once. `ceci ask --due MINUTE --recommend OPTION` reads the clock and does not wait.
 - `ceci help [COMMAND]` — the usage, or one command's page.
 Prefer these commands over free-form file writes.
 ## Playbooks
@@ -80,10 +81,10 @@ Prefer these commands over free-form file writes.
 - `playbooks/cela.md` — when and how to call /cela, how to store the gate.
 ## Commands
 The user may type these at any point; rule 10 says when to act on them.
-- `budget low|medium|creator` — `ceci init --work-dir PATH --budget <level>`; say what changes (Budget in `playbooks/graph.md`). In the player and in `--watch`, the B key explains the budgets; in `--watch` it also saves the choice to state.md.
+- `budget low|medium|creator` — `ceci init --work-dir PATH --budget <level>`; say what changes (Budget in `playbooks/graph.md`). This does not change where the graph is shown. In the player and in `--watch`, the B key explains the budgets; in `--watch` it also saves the choice to state.md.
 - `animate chat|terminal|off` — `ceci init --work-dir PATH --animate <where>`; build or stop the view as rule 9 says.
 - `graph on|off`, `legend` — the view's `graph:` header and legend row.
 - `show graph` — `ceci status --work-dir PATH --screen`, once, in a code block.
 - `help` — the commands above, `ceci help` for the command line, and `/cecicela help` for everything else.
 ## Done
-A run ends when the next action is a human gate, the deadline is reached, or no ready jobs remain. Hand back the current state.md, the blank-price line if an offer exists, and the player link when there is one. Then ask once how it landed: good, adjust (the user says what; apply it to this result and show what changed), iterate (one iteration: the next version of this result, one pass of the same work), retry (a different approach, never the same one again), or report a problem with ceciCela (draft a GitHub issue for https://github.com/actviteai/cecicela/issues/new, show it first, and let the user file it). They have 2 minutes (`asked 14:02Z`). No action carries on and records nothing (`no answer in 2 minutes: carry on`). Record the answer, in the user's words, with `ceci feedback`. At Prep, `ceci prep` shows the newest feedback: start the next run from it and say how.
+A run ends when the next action is a human gate, the deadline is reached, or no ready jobs remain. Hand back the current state.md, the blank-price line if an offer exists, and the player link when there is one. Then ask once how it landed: good, adjust (the user says what; apply it to this result and show what changed), iterate (one iteration: the next version of this result, one pass of the same work), retry (a different approach, never the same one again), or report a problem with ceciCela (draft a GitHub issue for https://github.com/actviteai/cecicela/issues/new, show it first, and let the user file it). Silence carries on and records nothing (`no answer in 2 minutes: carry on`), as `../cecicela/playbooks/ask.md` says. Record the answer, in the user's words, with `ceci feedback`. At Prep, `ceci prep` shows the newest feedback: start the next run from it and say how.
