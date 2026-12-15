@@ -18,7 +18,7 @@ The user asked to tighten a request before it runs. The goal is a prompt the rig
 5. Show the result in this order:
    - the rewritten prompt, in one code block, ready to paste or run;
    - two to four bullets: what changed and why it helps ("a done test lets cela measure it instead of the model grading itself"; "the never-list makes ceci stop before it emails anyone");
-   - the choice: **run it** (hand off with this prompt), **edit it** (the user says what to change; show the new version), or **keep mine** (hand off with the original).
+   - the choice: **run it** (hand off with this prompt), **edit it** (the user says what to change; show the new version), or **keep mine** (hand off with the original). `playbooks/ask.md` applies. On silence, do not run either prompt (`no answer in 2 minutes: not run`).
 
 ## Rules
 

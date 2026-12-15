@@ -15,9 +15,10 @@ Just describe what you need. Or type:
   start               the menu: start something new, review what is remembered, options, improve my prompt
   optimize <text>     rewrite a request so the right protocol gets what it needs; you run it, edit it, or keep yours
   memories            what the files here and this app's memory hold about your ceciCela work
-  feedback            how the last result landed: good, adjust, retry, or report a problem
+  feedback            how the last result landed: good, adjust, iterate, retry, or report
   uninstall           how to remove ceciCela from this app (and from a computer)
   help ceci | help trouble | help cela | help graph | help feedback
+A question names its recommendation. You have 2 minutes; no answer takes it.
 ```
 
 ## help ceci
@@ -79,10 +80,12 @@ In the player, the keys are on its bottom row (click them or press them):
 After each result you get one question: How did that land?
   1 good      noted; nothing changes
   2 adjust    say what to change; it is applied to the same result and you see what changed
-  3 retry     a different approach from the one that ran, with one line on why it may land better
-  4 report    a problem with ceciCela itself: a GitHub issue draft for github.com/actviteai/cecicela,
+  3 iterate   one iteration: the next version of this result, one pass of the same work
+  4 retry     a different approach from the one that ran, with one line on why it may land better
+  5 report    a problem with ceciCela itself: a GitHub issue draft for github.com/actviteai/cecicela,
               shown to you first, with no file contents or names unless you add them; you file it
-For ceci, the answer goes in state.md's feedback: list, and the next plan starts from it.
+You have 2 minutes. No answer carries on and records nothing.
+For ceci, an answer you do give goes in state.md's feedback: list, and the next plan starts from it.
 Type feedback any time to answer for the last result.
 ```
 

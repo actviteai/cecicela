@@ -42,7 +42,7 @@ const USAGE = `usage: ceci prep --work-dir PATH [--json]
                  [--budget low|medium|creator]
        ceci status --work-dir PATH [--screen [--tick N] | --watch]
        ceci event --work-dir PATH --line TEXT
-       ceci feedback --work-dir PATH --verdict good|adjust|retry|report [--job ID] --note TEXT
+       ceci feedback --work-dir PATH --verdict good|adjust|iterate|retry|report [--job ID] --note TEXT
        ceci log --work-dir PATH --line TEXT
        ceci archive --work-dir PATH [--to NAME] [--keep-brief]
        ceci player --work-dir PATH --out FILE
@@ -86,6 +86,7 @@ say how fresh it is, and printed as stored: that line is what a player's EVENTS 
   feedback: `Records how a result landed, in the feedback: list at the end of state.md, with the UTC minute:
   good     keep going this way
   adjust   keep the plan, change what the note says
+  iterate  one iteration: the next version of this result, the same work once more
   retry    redo the result another way; the note says what was wrong
   report   a problem with ceciCela itself; the note is the text of a GitHub issue to file
 --job ties it to one job. ceci prep shows the newest three, so the next run starts from them.`,
@@ -954,7 +955,7 @@ function commandStep(dir, id, words, parts) {
   process.stdout.write(`${stored}\n`);
 }
 
-const VERDICTS = ['good', 'adjust', 'retry', 'report'];
+const VERDICTS = ['good', 'adjust', 'iterate', 'retry', 'report'];
 
 /** How a result landed, in the user's words, kept with the plan so the next run starts from it. */
 function commandFeedback(args) {

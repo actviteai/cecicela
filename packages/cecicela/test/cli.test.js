@@ -71,21 +71,30 @@ test('the front door offers a start menu, a help card, prompt tuning, and feedba
   assert.match(optimize, /\[assumed: \.\.\.\]/);
   assert.match(optimize, /\*\*run it\*\*.*\*\*edit it\*\*.*\*\*keep mine\*\*/);
   const feedback = fs.readFileSync(path.join(ROOT, 'skill', 'playbooks', 'feedback.md'), 'utf8');
-  for (const verdict of ['good', 'adjust', 'retry', 'report']) assert.match(feedback, new RegExp(`\\| ${verdict} \\|`), verdict);
+  for (const verdict of ['good', 'adjust', 'iterate', 'retry', 'report']) assert.match(feedback, new RegExp(`\\| ${verdict} \\|`), verdict);
   assert.match(feedback, /https:\/\/github\.com\/actviteai\/cecicela\/issues\/new\?title=/);
   assert.match(feedback, /The user files it\. Never open, post, or submit it yourself\./);
   assert.match(feedback, /Never argue with the verdict, and never record words the user did not say\./);
   assert.match(feedback, /ceci\.js feedback --work-dir/);
+  assert.match(feedback, /good\|adjust\|iterate\|retry\|report/);
+  const ask = fs.readFileSync(path.join(ROOT, 'skill', 'playbooks', 'ask.md'), 'utf8');
+  assert.match(ask, /2 minutes/);
+  assert.match(ask, /no answer in 2 minutes/);
+  assert.match(ask, /asked 14:02Z/);
+  assert.match(ask, /unattended run/);
+  assert.match(ask, /no answer in 2 minutes: carry on/);
+  assert.match(skill, /playbooks\/ask\.md/);
   const agent = fs.readFileSync(path.join(ROOT, 'agents', 'cecicela.agent.md'), 'utf8');
   assert.match(agent, /load the `cecicela` skill: it offers the start menu/);
-  assert.match(agent, /good, adjust, retry another way, or report/);
+  assert.match(agent, /good, adjust, iterate \(one iteration of the same work\), retry another way, or report/);
+  assert.match(agent, /2 minutes, then the recommendation/);
 });
 
 test('npm pack ships the CLI, the front door, the Copilot agent, and the vendored core', () => {
   const res = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8', shell: process.platform === 'win32' });
   assert.equal(res.status, 0, res.stderr);
   const files = JSON.parse(res.stdout)[0].files.map((f) => f.path);
-  for (const want of ['LICENSE', 'README.md', 'bin/cecicela.js', 'lib/bundle.js', 'lib/core/index.js', 'skill/SKILL.md', 'skill/playbooks/optimize.md', 'skill/playbooks/feedback.md', 'agents/cecicela.agent.md']) assert.ok(files.includes(want), want);
+  for (const want of ['LICENSE', 'README.md', 'bin/cecicela.js', 'lib/bundle.js', 'lib/core/index.js', 'skill/SKILL.md', 'skill/playbooks/optimize.md', 'skill/playbooks/feedback.md', 'skill/playbooks/ask.md', 'agents/cecicela.agent.md']) assert.ok(files.includes(want), want);
   assert.deepEqual(files.filter((f) => f.startsWith('test/')), []);
 });
 

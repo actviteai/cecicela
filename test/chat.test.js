@@ -264,14 +264,19 @@ test('the chat front door: a start menu, a memory review that reads, prompt tuni
   assert.match(door, /^# Playbook: improve my prompt$/m);
   assert.match(door, /^# Playbook: feedback$/m);
   assert.match(door, /The user files it\. Never open, post, or submit it yourself\./);
+  assert.match(door, /\| iterate \|/);
+  assert.match(door, /no answer in 2 minutes: carry on/);
+  assert.match(door, /^# Playbook: questions$/m);
   assert.doesNotMatch(door, /ceci\.js|ceci prep|ceci feedback/, 'no command the chat cannot run');
   assert.doesNotMatch(door, /playbooks\/feedback\.md/, 'the feedback playbook is inlined; chat has no playbooks/ folder');
+  assert.doesNotMatch(door, /playbooks\/ask\.md/, 'the questions playbook is inlined; chat has no playbooks/ folder');
   for (const host of HOSTS) {
     assert.equal(read(`chat/${host}/knowledge/cecicela.chat.md`), door, host);
     const instr = read(`chat/${host}/INSTRUCTIONS.md`);
     assert.match(instr, /^## Start$/m, host);
     assert.match(instr, /read `cecicela\.chat\.md` and offer its start menu/, host);
-    assert.match(instr, /How did that land\? 1 good · 2 adjust · 3 retry · 4 report/, host);
+    assert.match(instr, /How did that land\? 1 good · 2 adjust · 3 iterate · 4 retry · 5 report/, host);
+    assert.match(instr, /2 minutes/, host);
     assert.match(instr, /`view: <done>\/<total> done, as of <HH:MM>Z`, or `view not updated`/, host);
   }
   const m365 = read('chat/m365/appPackage/instruction.txt');

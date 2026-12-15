@@ -212,20 +212,31 @@ test('status warns when prepped is missing', () => {
 
 test('feedback appends the user\'s words to state.md, and prep shows the newest three', () => {
   const dir = plan();
-  for (const [verdict, note] of [['good', 'clear plan'], ['adjust', 'fewer jobs'], ['retry', 'try partners first'], ['report', 'the gate blinked twice']]) {
+  for (const [verdict, note] of [['good', 'clear plan'], ['adjust', 'fewer jobs'], ['iterate', 'one more pass'], ['retry', 'try partners first'], ['report', 'the gate blinked twice']]) {
     const res = run(['feedback', '--work-dir', dir, '--verdict', verdict, '--job', 'pitch', '--note', note]);
     assert.equal(res.status, 0, res.stderr);
     assert.match(res.stdout, new RegExp(`^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\dZ ${verdict} pitch: ${note}\\n$`), 'prints the stored line');
   }
   const state = fs.readFileSync(path.join(dir, 'state.md'), 'utf8');
-  assert.match(state, /\nevents:\n[\s\S]*\nfeedback:\n(?: {2}- "[^"]+"\n){4}$/);
+  assert.match(state, /\nevents:\n[\s\S]*\nfeedback:\n(?: {2}- "[^"]+"\n){5}$/);
   assert.equal(run(['status', '--work-dir', dir]).status, 0, 'feedback never changes a job');
   const report = JSON.parse(run(['prep', '--work-dir', dir, '--json']).stdout);
-  assert.deepEqual(report.state.feedback.map((l) => l.replace(/^\S+ /, '')), ['adjust pitch: fewer jobs', 'retry pitch: try partners first', 'report pitch: the gate blinked twice']);
+  assert.deepEqual(report.state.feedback.map((l) => l.replace(/^\S+ /, '')), ['iterate pitch: one more pass', 'retry pitch: try partners first', 'report pitch: the gate blinked twice']);
   assert.match(run(['prep', '--work-dir', dir]).stdout, /the gate blinked twice/);
-  assert.notEqual(run(['feedback', '--work-dir', dir, '--verdict', 'meh', '--note', 'x']).status, 0, 'only the four verdicts');
+  assert.match(run(['help', 'feedback']).stdout, /\n {2}iterate {2}one iteration/);
+  assert.notEqual(run(['feedback', '--work-dir', dir, '--verdict', 'meh', '--note', 'x']).status, 0, 'only the five verdicts');
   assert.notEqual(run(['feedback', '--work-dir', dir, '--verdict', 'good', '--note', '']).status, 0, 'never an empty note');
   assert.notEqual(run(['feedback', '--work-dir', dir, '--verdict', 'good', '--job', 'nope', '--note', 'x']).status, 0, 'a job the plan has');
+});
+
+test('prep questions name a recommendation and give the user 2 minutes', () => {
+  const start = fs.readFileSync(path.join(__dirname, '..', 'skill', 'playbooks', 'start.md'), 'utf8');
+  for (const option of ['Resume this plan (Recommended)', 'Keep the brief as is (Recommended)', '| No (Recommended) |', 'Compare options first (Recommended)', 'Low (Recommended)']) {
+    assert.ok(start.includes(option), option);
+  }
+  assert.match(start, /2 minutes/);
+  assert.match(start, /no answer in 2 minutes/);
+  assert.match(start, /An unattended run does not use this rule/);
 });
 
 test('event stores the line with its UTC minute and prints it, for a page built once to append', () => {

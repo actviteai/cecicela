@@ -93,9 +93,19 @@ function chatGraph(md) {
   return out;
 }
 
+/** The questions playbook without the coding agent's cela command. */
+function chatAsk(md) {
+  const out = md.replace(
+    '- A cela question only the user can answer, on silence: `T note blocker` and stop. Say `no answer in 2 minutes: blocked`. In chat, end `REVIEW: cannot tell` and name what to paste.',
+    '- A cela question only the user can answer, on silence: end `REVIEW: cannot tell` and name what to paste. Say `no answer in 2 minutes: cannot tell`.',
+  );
+  if (/\bT note\b|ceci\.js/.test(out)) throw new Error('chat questions playbook still names a tool step');
+  return out;
+}
+
 /** The feedback playbook without the coding agent's record command. */
 function chatFeedback(md) {
-  const out = md.replace(/^- \*\*ceci with a work dir:\*\*.*\n/m, '').replace('- **ceci in a chat:** append the same line to', '- **ceci:** append a line to');
+  const out = md.replace(/^- \*\*ceci with a work dir:\*\*.*\n/m, '').replace('- **ceci in a chat:** append the same line to', '- **ceci:** append a line to').replaceAll('`playbooks/ask.md`', 'the questions playbook');
   if (/ceci\.js|ceci prep/.test(out)) throw new Error('chat feedback playbook still names the ceci command');
   return out;
 }
@@ -107,7 +117,11 @@ function knowledge() {
     '',
     '# Playbook: improve my prompt',
     '',
-    demote(skill('cecicela', 'playbooks/optimize.md')).replace(/^## [^\n]*\n\n/, '').replace('the Pick table in `SKILL.md`', 'the routing table in the instructions').replace('as `playbooks/feedback.md` says', 'as the feedback playbook below says').trim(),
+    demote(skill('cecicela', 'playbooks/optimize.md')).replace(/^## [^\n]*\n\n/, '').replace('the Pick table in `SKILL.md`', 'the routing table in the instructions').replace('as `playbooks/feedback.md` says', 'as the feedback playbook below says').replaceAll('`playbooks/ask.md`', 'the questions playbook').trim(),
+    '',
+    '# Playbook: questions',
+    '',
+    chatAsk(demote(skill('cecicela', 'playbooks/ask.md')).replace(/^## [^\n]*\n\n/, '')).trim(),
     '',
     '# Playbook: feedback',
     '',

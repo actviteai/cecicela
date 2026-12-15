@@ -376,7 +376,7 @@ Applies one event line to the job it names, appends it to the `events:` list in 
 node skill/tool/ceci.js feedback --work-dir /path/to/run --verdict adjust --job score --note 'fewer sources'
 ```
 
-Appends `<UTC minute> <verdict>[ <job>]: <note>` to the `feedback:` list at the end of `state.md` and prints it. `--verdict` is `good`, `adjust`, `retry`, or `report`; `--note` is one line, in the user's words. It never changes a job. `ceci prep` shows the newest three, and the next run starts from them.
+Appends `<UTC minute> <verdict>[ <job>]: <note>` to the `feedback:` list at the end of `state.md` and prints it. `--verdict` is `good`, `adjust`, `iterate`, `retry`, or `report`; `--note` is one line, in the user's words. It never changes a job. `ceci prep` shows the newest three, and the next run starts from them.
 
 ### `log`
 
