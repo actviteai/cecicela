@@ -6,12 +6,12 @@ This file is the menu, the memory review, the prompt optimizer, the feedback loo
 
 On the first message of a conversation that names no task, and whenever the user types `cecicela`, `/cecicela`, `start`, or `menu`, offer four choices. Use the host's choice buttons where it has them; otherwise number them, so one digit answers:
 
-1. **Start something new** (recommended when nothing is attached): say the goal, the change, or the failure in a sentence; you pick trouble, ceci, or cela and say why in one sentence.
-2. **Review what is remembered**: what the files and this app's memory hold about the user's ceciCela work (below); then resume, start fresh, or stop.
+1. **Start something new** (Recommended when nothing is attached): say the goal, the change, or the failure in a sentence; you pick trouble, ceci, or cela and say why in one sentence.
+2. **Review what is remembered** (Recommended when a file or a memory is already there): what the files and this app's memory hold about the user's ceciCela work (below); then resume, start fresh, or stop.
 3. **See all options**: the `help` card.
 4. **Improve my prompt**: rewrite the user's request so the protocol gets what it needs (the playbook below); the user runs it, edits it, or keeps their own.
 
-Say one line under each choice about what happens next. When the first message already names a task, skip the menu and route it. When that task is vague (no outcome, no way to tell it is done), offer choice 4 once, in one line, and route anyway if the user declines.
+Say one line under each choice about what happens next. When the first message already names a task, skip the menu and route it. When that task is vague (no outcome, no way to tell it is done), offer choice 4 once, in one line. Recommended is to route with the task as given. Silence does that (`no answer in 2 minutes: route`). Choice 4 runs the optimizer. The menu follows the questions playbook: say the Recommended choice and `asked <HH:MM>Z`. The user has 2 minutes. No action takes that choice (`no answer in 2 minutes: <choice>`).
 
 ## Review what is remembered
 
@@ -27,7 +27,7 @@ In chat, **run it** in the optimizer means: start that protocol here with the ne
 
 ## Uninstall
 
-When the user types `uninstall` or `/cecicela uninstall`, say that ceciCela comes out as one product, then give the steps for where it is installed. You cannot remove anything yourself.
+When the user types `uninstall` or `/cecicela uninstall`, say that ceciCela comes out as one product, then give the steps for where it is installed. You cannot remove anything yourself. There is no Recommended option. On silence, remove nothing (`no answer in 2 minutes: not removed`).
 
 - **This web app**: Claude (claude.ai and the desktop app): Settings → Capabilities → Skills, delete ceci, cela, trouble, and cecicela, and delete the ceciCela Project from its menu. ChatGPT and Grok: delete the ceciCela Project from its menu. Microsoft 365 Copilot: remove the ceciCela agent (Teams: Apps → Manage your apps); an agent the organization deployed is removed by its admin.
 - **A computer**: in a terminal, `npx --yes @actvite/cecicela@latest uninstall --all` removes it everywhere on that machine, and `uninstall --dir <path>` from one project only. `--dry-run` lists what would go first.
@@ -52,7 +52,7 @@ The user asked to tighten a request before it runs. The goal is a prompt the rig
 5. Show the result in this order:
    - the rewritten prompt, in one code block, ready to paste or run;
    - two to four bullets: what changed and why it helps ("a done test lets cela measure it instead of the model grading itself"; "the never-list makes ceci stop before it emails anyone");
-   - the choice: **run it** (hand off with this prompt), **edit it** (the user says what to change; show the new version), or **keep mine** (hand off with the original).
+   - the choice: **run it** (hand off with this prompt), **edit it** (the user says what to change; show the new version), or **keep mine** (hand off with the original). the questions playbook applies. On silence, do not run either prompt (`no answer in 2 minutes: not run`).
 
 ### Rules
 
@@ -79,6 +79,21 @@ Use: the existing repo and its build; [assumed: Cloudflare Pages for hosting].
 - The never-list makes ceci stop and ask before the two actions that are hard to undo.
 - Hosting is marked as assumed: confirm it or name yours.
 
+# Playbook: questions
+
+Every question names one Recommended option, the default, and gives the user 2 minutes to answer. Say both in the question, and the UTC minute you asked (`asked 14:02Z`).
+
+Wait 2 minutes. If the user does nothing in that time, the Recommended option is the answer. Apply it, say `no answer in 2 minutes: <option>`, and go on. An answer the user gives is the answer, including one that arrives after the 2 minutes. Ask the question once.
+
+An unattended run, where nobody can answer, does not wait. It uses that skill's unattended defaults. Those defaults are separate from the Recommended options.
+
+Some questions have no safe option: a missing error, a price, or a fact the skill forbids inventing. Those name no Recommended option. On no action, leave the gap as the skill already says.
+
+- Feedback, on silence: carry on and record nothing. Say `no answer in 2 minutes: carry on`.
+- The optimizer, on silence: do not run either prompt. Say `no answer in 2 minutes: not run`.
+- A missing trouble input, on silence: go on with the gap named. Say `no answer in 2 minutes: gap stays open`.
+- A cela question only the user can answer, on silence: end `REVIEW: cannot tell` and name what to paste. Say `no answer in 2 minutes: cannot tell`.
+
 # Playbook: feedback
 
 A result is only finished when the user is happy with it, or has a clear way to get there. Ask once per result, act on the answer, and keep it with the plan so the next run starts from it.
@@ -91,7 +106,9 @@ After a result: a ceci run that hands back (a gate, the deadline, or no ready jo
 
 One line, with the host's question tool when there is one:
 
-> How did that land? **1 good** · **2 adjust** (say what) · **3 retry** another way · **4 report** a problem with ceciCela
+> How did that land? **1 good** · **2 adjust** (say what) · **3 iterate** · **4 retry** another way · **5 report** a problem with ceciCela
+
+the questions playbook applies. Say `asked <HH:MM>Z`. On silence the recommendation is to carry on and record nothing (`no answer in 2 minutes: carry on`).
 
 ### Act
 
@@ -99,6 +116,7 @@ One line, with the host's question tool when there is one:
 | --- | --- |
 | good | Record it and carry on. |
 | adjust | Restate the change in one line ("fewer jobs, and no paid tools"), apply it to the same result, show what changed, and ask again. For ceci, edit the jobs or `brief.md` and say which. |
+| iterate | Do one iteration. Take this result as it stands and produce the next version of it: one pass of the same work. Hand that version back, show it, and ask again. The approach stays the one that just ran. The user does not name the change. |
 | retry | Name a different approach from the one that just ran, say in one line why it may land better, and run it. Never rerun the same thing and call it a retry. |
 | report | Build the GitHub issue below. |
 

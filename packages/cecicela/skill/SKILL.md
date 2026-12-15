@@ -12,11 +12,11 @@ ceci plans this, cela proves that, trouble fixes what breaks. This skill does no
 On `/cecicela` with nothing after it, or with a question about ceciCela itself ("what is this?", "which one do I need?"), and on the first `/cecicela` in a conversation, offer four choices. Use the host's question tool when there is one (AskUserQuestion in Claude Code, a choice card in a chat app); otherwise a numbered list answered with one number:
 
 1. **Start something new** (Recommended when nothing is open): the user says the goal, the change, or the failure in a sentence; you pick the skill (below) and hand off.
-2. **Review what is remembered**: what the work dir and this host already hold about the user's ceciCela work (below), then resume, start fresh, or stop.
+2. **Review what is remembered** (Recommended when a plan or a memory is already there): what the work dir and this host already hold about the user's ceciCela work (below), then resume, start fresh, or stop.
 3. **See all options**: the help card (below).
 4. **Improve my prompt**: rewrite the user's request so the right skill gets everything it needs, as `playbooks/optimize.md` says.
 
-Say one line under each choice about what happens next. Skip the menu when `/cecicela` arrives with a task: route it directly. When that task is vague (no outcome, no way to tell it is done), offer choice 4 once, in one line, and route anyway if the user declines.
+Say one line under each choice about what happens next. Skip the menu when `/cecicela` arrives with a task: route it directly. When that task is vague (no outcome, no way to tell it is done), offer choice 4 once, in one line. Recommended is to route with the task as given. Silence does that (`no answer in 2 minutes: route`). Choice 4 runs the optimizer.
 
 ## Pick
 
@@ -59,7 +59,7 @@ Front door
   /cecicela                  start menu: start, review what is remembered, options, improve my prompt
   /cecicela optimize <text>  rewrite a request so the right skill gets what it needs
   /cecicela memories         what the work dir and this host remember about your ceciCela work
-  /cecicela feedback         how the last result landed: good, adjust, retry, or report a problem
+  /cecicela feedback         how the last result landed: good, adjust, iterate, retry, or report
   /cecicela status | install | update
   /cecicela uninstall        remove ceciCela: everywhere, from one directory, or from the web apps
 
@@ -69,12 +69,17 @@ While ceci runs, type any time
   graph on|off   legend   show graph   help
 
 In the player and in ceci status --watch, the keys are on the bottom row; B is the budget.
+A question names its recommendation. You have 2 minutes; no answer takes it.
 Each command line has its own manual:  ceci help | cela --help | trouble --help
 ```
 
+## Questions
+
+When you ask the user anything (the start menu, a Prep question, the optimizer's choice, feedback, uninstall), follow `playbooks/ask.md`. Name the Recommended option and the UTC minute, and give them 2 minutes.
+
 ## Feedback
 
-After every result (a ceci run handing back, a trouble verdict, a cela review, an improved prompt), ask once how it landed, and act on the answer as `playbooks/feedback.md` says: good, adjust, retry another way, or report a problem with ceciCela on GitHub. `/cecicela feedback` asks about the most recent result. Never ask in an unattended run, and never twice for the same result.
+After every result (a ceci run handing back, a trouble verdict, a cela review, an improved prompt), ask once how it landed, and act on the answer as `playbooks/feedback.md` says: good, adjust, iterate (one iteration of the same work), retry another way, or report a problem with ceciCela on GitHub. `/cecicela feedback` asks about the most recent result. Never ask in an unattended run, and never twice for the same result. Silence follows `playbooks/ask.md`: carry on and record nothing.
 
 ## Commands the user may type
 
@@ -83,7 +88,7 @@ After every result (a ceci run handing back, a trouble verdict, a cela review, a
 - `/cecicela status`: run `cecicela status` if the command exists, and show where each skill is installed. If it does not exist, say the bundle CLI is not installed.
 - `/cecicela install`: tell the user to run `npx --yes @actvite/cecicela install --all` in a terminal, then restart the agent session. Do not run an install yourself.
 - `/cecicela update`: tell the user to run `npx --yes @actvite/cecicela@latest update`, then restart the session.
-- `/cecicela uninstall`: ask where, with the host's question tool, then give the matching step. Uninstall always removes /ceci, /cela, /trouble, and /cecicela together, and only what ceciCela wrote.
+- `/cecicela uninstall`: ask where, with the host's question tool, then give the matching step. Uninstall always removes /ceci, /cela, /trouble, and /cecicela together, and only what ceciCela wrote. There is no Recommended option: on silence, remove nothing (`no answer in 2 minutes: not removed`).
   1. **Everywhere on this machine**: every agent's skills folder, the Claude `/cela` command, and the cela engine. Run `npx --yes @actvite/cecicela@latest uninstall --all` in a terminal. `--dry-run` first lists what would go; the cela memory (`~/.cela`) is kept unless `--purge` is added.
   2. **Just one directory**: what `cela init` wrote in a project (its bridges, skill folders, and the Claude Code Stop hook). Ask for the path (the current directory if the user says so), then run `npx --yes @actvite/cecicela@latest uninstall --dir <path>`. Its `.cela/` records are kept unless `--purge` is added.
   3. **Just the web apps**: a command line cannot reach them. Give these steps: Claude (claude.ai and the desktop app): Settings → Capabilities → Skills, delete ceci, cela, trouble, and cecicela, and delete a ceciCela Project from its menu. ChatGPT and Grok: delete the ceciCela Project from its menu. Microsoft 365 Copilot: remove the ceciCela agent (Teams: Apps → Manage your apps); an agent the organization deployed is removed by its admin. `npx --yes @actvite/cecicela uninstall --web` prints the same steps.

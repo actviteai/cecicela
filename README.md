@@ -18,7 +18,7 @@
 | [`/cela`](packages/cela) | The evidence gate. A bundled tool runs the checks, scores the oracles, and names the result (`COMPLETE`, `STALLED`, `BLOCKED`, `MISSING_TEST`), so the model never grades its own work. | [![@actvite/cela](https://img.shields.io/npm/v/@actvite/cela.svg?label=%40actvite%2Fcela)](https://www.npmjs.com/package/@actvite/cela) |
 | [`/trouble`](packages/trouble) | A four-roles debug protocol for stuck bugs and incidents: verbatim evidence, Bayesian ranking, and no fix until the roles unanimously agree. Ends with a machine-parseable verdict. | [![@actvite/trouble](https://img.shields.io/npm/v/@actvite/trouble.svg?label=%40actvite%2Ftrouble)](https://www.npmjs.com/package/@actvite/trouble) |
 
-`/cecicela` is the front door. On its own it offers four choices: start something new, review what the work directory and your agent's memory already hold, see every command, or improve your prompt before it runs. Given a task, it names the skill that fits and hands off. After each result, every skill asks once how it landed: good, adjust, retry another way, or report a problem (see [Feedback](#feedback)).
+`/cecicela` is the front door. On its own it offers four choices: start something new, review what the work directory and your agent's memory already hold, see every command, or improve your prompt before it runs. Given a task, it names the skill that fits and hands off. After each result, every skill asks once how it landed: good, adjust, iterate (one iteration of the same work), retry another way, or report a problem (see [Feedback](#feedback)). A question names its recommendation and gives you 2 minutes; if you do nothing, that recommendation is the answer.
 
 ```mermaid
 graph TD
@@ -207,7 +207,7 @@ Where it shows is your choice when ceci starts: `terminal` (you run `--watch`; n
 
 ## Feedback
 
-After a result (a ceci run handing back, a trouble verdict, a cela review, an improved prompt), the skill asks once: **good**, **adjust** (say what; it changes the same result and shows what changed), **retry** (a different approach, never the same one again), or **report** a problem with ceciCela. For ceci the answer is kept with the plan (`ceci feedback`, the `feedback:` list in `state.md`), and the next run starts from it.
+After a result (a ceci run handing back, a trouble verdict, a cela review, an improved prompt), the skill asks once: **good**, **adjust** (say what; it changes the same result and shows what changed), **iterate** (one iteration: the next version of this result, one pass of the same work), **retry** (a different approach, never the same one again), or **report** a problem with ceciCela. For ceci an answer you give is kept with the plan (`ceci feedback`, the `feedback:` list in `state.md`), and the next run starts from it. You have 2 minutes. If you do nothing, the skill carries on and records nothing.
 
 A report becomes a GitHub issue draft that you see first and file yourself, with no file contents or names unless you add them: [open an issue](https://github.com/actviteai/cecicela/issues/new). The skills never file it for you.
 

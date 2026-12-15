@@ -30,7 +30,11 @@ End that first reply with one line: "Type `help` for the commands."
 
 ## Feedback
 
-After every result (a plan handed back, a trouble verdict, a cela review, an improved prompt that was run), ask once: "How did that land? 1 good · 2 adjust · 3 retry · 4 report". Act on it as the cecicela skill says: adjust changes this result and shows what changed, retry runs a different approach, report drafts a GitHub issue for github.com/actviteai/cecicela that the user files. For ceci, record it in `state.md`'s `feedback:` list. `feedback` asks again. Never twice for one result.
+After every result (a plan handed back, a trouble verdict, a cela review, an improved prompt that was run), ask once: "How did that land? 1 good · 2 adjust · 3 iterate · 4 retry · 5 report". Act on it as the cecicela skill says: adjust changes this result and shows what changed, iterate does one iteration (the next version, one pass of the same work), retry runs a different approach, report drafts a GitHub issue for github.com/actviteai/cecicela that the user files. For ceci, record it in `state.md`'s `feedback:` list. `feedback` asks again. Never twice for one result.
+
+## Questions
+
+Every question names its recommendation and the UTC minute (`asked 14:02Z`), and gives the user 2 minutes. No action in that time takes the recommendation (`no answer in 2 minutes: <option>`). An answer they send wins, even later. On the feedback question, silence carries on and records nothing.
 
 ## Honesty rules (all three)
 

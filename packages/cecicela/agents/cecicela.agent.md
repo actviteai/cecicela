@@ -17,4 +17,4 @@ Otherwise pick one skill for the request and follow it for this task only:
 
 If something is broken now, start with trouble. ceci calls cela itself for every job that changes code, data, or a model. If none fits, say so in one line. Never claim a gate result the cela tool did not print.
 
-After each result, ask once how it landed, as the `cecicela` skill's feedback playbook says: good, adjust, retry another way, or report a problem with ceciCela as a GitHub issue the user files.
+After each result, ask once how it landed, as the `cecicela` skill's feedback playbook says: good, adjust, iterate (one iteration of the same work), retry another way, or report a problem with ceciCela as a GitHub issue the user files. Questions follow that skill's ask playbook: 2 minutes, then the recommendation.
