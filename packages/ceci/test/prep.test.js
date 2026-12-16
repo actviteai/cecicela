@@ -186,20 +186,26 @@ test('init --animate terminal --budget creator prints a paste command and a clic
   const work = path.resolve(dir);
   const script = path.join(work, '.ceci', 'watch.sh');
   const desktop = path.join(work, '.ceci', 'watch.desktop');
-  assert.match(res.stdout, new RegExp(`^watch: .* --work-dir .* --watch\\nshortcut: ${desktop.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}\\n$`));
-  assert.ok(res.stdout.includes(work), 'the command names this work dir');
-  assert.ok(res.stdout.includes(path.resolve(CLI)), 'the command names this ceci.js');
+  const [watchLine, shortcutLine, blank] = res.stdout.split('\n');
+  const command = watchLine.slice('watch: '.length);
+  assert.equal(watchLine.startsWith('watch: '), true);
+  assert.ok(command.includes(work), 'the command names this work dir');
+  assert.ok(command.includes(path.resolve(CLI)), 'the command names this ceci.js');
+  assert.ok(command.endsWith('--watch'), command);
+  assert.equal(shortcutLine, `shortcut: ${desktop}`);
+  assert.equal(blank, '');
   assert.doesNotMatch(res.stdout, /^opened: /m, 'tests do not open a window');
   const sh = fs.readFileSync(script, 'utf8');
-  assert.match(sh, /^#!\/bin\/sh\nexec /);
-  assert.ok(sh.includes(`--work-dir '${work.replace(/'/g, `'\\''`)}' --watch\n`) || sh.includes(work));
-  assert.ok(sh.includes('--watch'));
+  assert.equal(sh.startsWith('#!/bin/sh\nexec '), true);
+  assert.ok(sh.includes(work));
+  assert.ok(sh.trimEnd().endsWith('--watch'));
   const entry = fs.readFileSync(desktop, 'utf8');
   assert.match(entry, /^Type=Application$/m);
   assert.match(entry, /^Name=ceci graph$/m);
   assert.match(entry, /^Terminal=true$/m);
   assert.match(entry, /^Categories=Utility;$/m);
-  assert.ok(entry.includes(script));
+  const quoted = `"${script.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/`/g, '\\`').replace(/\$/g, '\\$').replace(/%/g, '%%')}"`;
+  assert.ok(entry.includes(`Exec=${quoted}`), entry);
   if (process.platform !== 'win32') {
     assert.ok(fs.statSync(script).mode & 0o111, 'watch.sh is executable');
     assert.ok(fs.statSync(desktop).mode & 0o111, 'watch.desktop is executable');
@@ -230,7 +236,7 @@ test('init --animate terminal opens the shortcut once when a display is set', { 
   const res = run(['init', '--work-dir', dir, '--animate', 'terminal', '--budget', 'creator'], env);
   assert.equal(res.status, 0, res.stderr);
   const desktop = path.resolve(dir, '.ceci', 'watch.desktop');
-  assert.match(res.stdout, new RegExp(`^opened: ${desktop.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}$`, 'm'));
+  assert.ok(res.stdout.split('\n').includes(`opened: ${desktop}`), res.stdout);
   const seen = await new Promise((resolve) => {
     const start = Date.now();
     const look = () => {
