@@ -38,7 +38,7 @@ A rule in the brief limits every job after it ("public tenders only"). This ques
 | Option | Does | Records |
 | --- | --- | --- |
 | Yes, in this chat | a live page beside the chat, updated as the budget says (Player in `playbooks/graph.md`). Offer it only when the host can show an HTML page: by path (Claude Code's artifact publish costs no tokens) or as a page you build once (about 10,000 tokens, then one line per update); say which in the option. | `animate: chat` |
-| Yes, in a second terminal window | print the `ceci status --watch` command for the user to run in a second terminal window; the graph animates there, never inside this tool's own window; it costs no tokens | `animate: terminal` |
+| Yes, in a second terminal window | `ceci init` prints `watch:` and `shortcut:`. Show both in that turn, before any job, at every budget: the command after `watch:` in a fence, exactly as printed, and the shortcut path as the file to click. The click opens a terminal. The graph runs there, never in this tool's own window. Never run `--watch` yourself. | `animate: terminal` |
 | No (Recommended) | no graph and no player. Event lines are still written, and Q5 still decides how many | `animate: off` |
 
 **Q4. Approach** (for a new plan; when Q1 is asked too, its answer is ignored if the user resumes). Header `Approach`. Question: "Do you already know how to reach the goal?"
@@ -56,7 +56,7 @@ A rule in the brief limits every job after it ("public tenders only"). This ques
 | Medium | up to three real milestone steps per job. A view, if one is on, also updates when a job starts and after each step | `budget: medium` |
 | Content creator | a step after every action, in the log and in the reply, even when the graph is off. A view, if one is on, updates after every event, with BBS colours on each real change. Uses the most tokens | `budget: creator` |
 
-The user can change it later by typing `budget low`, `budget medium`, or `budget creator`, or with the B key in `--watch`. Say so in the question. Choosing content creator does not turn a graph on.
+The user can change it later by typing `budget low`, `budget medium`, or `budget creator`, or with the B key in `--watch`. Say so in the question. Choosing content creator does not turn a graph on, and it does not replace the `watch:` command or the shortcut when the graph is in a second terminal.
 
 ## 3. Record
 
@@ -64,7 +64,15 @@ The user can change it later by typing `budget low`, `budget medium`, or `budget
 ceci init --work-dir PATH --start resumed|fresh|new-dir --animate chat|terminal|off [--approach compare|given] [--budget low|medium|creator]
 ```
 
-It creates whatever is missing and sets only those lines in brief.md, plus `prepped: <UTC minute>`. `ceci status` warns when `prepped:` is missing: that plan skipped this step. When `ceci prep` listed feedback from an earlier run, say in one line how this run uses it. Then go on to rule 1.
+It creates whatever is missing and sets only those lines in brief.md, plus `prepped: <UTC minute>`. `ceci status` warns when `prepped:` is missing: that plan skipped this step. When `ceci prep` listed feedback from an earlier run, say in one line how this run uses it.
+
+When `animate` is `terminal`, init prints these lines. Show them before any job, including when the budget is content creator:
+
+- `watch:` is the command. Put the text after `watch: ` in a fence, character for character.
+- `shortcut:` is `.ceci/watch.desktop`. Give that path as the file to click. Clicking it opens a terminal.
+- `opened:` means a terminal was started. Still show the command.
+
+Content creator does not replace these lines and does not turn a graph on. Never run `--watch` yourself. Then go on to rule 1.
 
 ## Flags that skip a question
 

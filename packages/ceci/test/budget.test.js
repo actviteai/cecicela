@@ -10,7 +10,10 @@ const test = require('node:test');
 const CLI = path.join(__dirname, '..', 'skill', 'tool', 'ceci.js');
 
 function run(args) {
-  return spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
+  return spawnSync(process.execPath, [CLI, ...args], {
+    encoding: 'utf8',
+    env: { ...process.env, CECICELA_OPEN_WATCH: '0' },
+  });
 }
 
 /** One running job and one blocked behind it, under the given budget header (none for null). */

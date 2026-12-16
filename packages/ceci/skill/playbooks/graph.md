@@ -100,7 +100,7 @@ What each view costs you (the model):
 | --- | --- | --- |
 | `ceci status` | a few short lines | you, to check the graph |
 | `ceci status --screen` | about 2 KB (24 lines of 80) | you, only when the user asks to see it here |
-| `ceci status --watch` | nothing: it runs in the user's terminal and never exits | the user; you print the command once |
+| `ceci status --watch` | nothing: it runs in the user's terminal and never exits | the user. When `animate: terminal` is recorded, `ceci init` prints `watch:` (paste that command) and `shortcut:` (click that file), at every budget |
 | `ceci player --out FILE` | one short command and one publish by path; the 35 KB page never passes through you | you, when `animate: chat` and the budget says |
 | a page built once, then edited | about 10,000 tokens once, then one line per event | you, where no tool shows a file by path (Player, below) |
 

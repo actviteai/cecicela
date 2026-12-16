@@ -10,8 +10,11 @@ const vm = require('vm');
 
 const CLI = path.join(__dirname, '..', 'skill', 'tool', 'ceci.js');
 
-function run(args) {
-  return spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
+function run(args, env) {
+  return spawnSync(process.execPath, [CLI, ...args], {
+    encoding: 'utf8',
+    env: { ...process.env, CECICELA_OPEN_WATCH: '0', ...env },
+  });
 }
 
 function tmp() {
@@ -176,6 +179,86 @@ test('player output contains the inlined state and renders the same frame as sta
   assert.match(el.innerHTML, /50k CAD a month of new business/);
 });
 
+test('init --animate terminal --budget creator prints a paste command and a clickable shortcut', () => {
+  const dir = path.join(tmp(), 'my work');
+  const res = run(['init', '--work-dir', dir, '--start', 'fresh', '--animate', 'terminal', '--budget', 'creator']);
+  assert.equal(res.status, 0, res.stderr);
+  const work = path.resolve(dir);
+  const script = path.join(work, '.ceci', 'watch.sh');
+  const desktop = path.join(work, '.ceci', 'watch.desktop');
+  assert.match(res.stdout, new RegExp(`^watch: .* --work-dir .* --watch\\nshortcut: ${desktop.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}\\n$`));
+  assert.ok(res.stdout.includes(work), 'the command names this work dir');
+  assert.ok(res.stdout.includes(path.resolve(CLI)), 'the command names this ceci.js');
+  assert.doesNotMatch(res.stdout, /^opened: /m, 'tests do not open a window');
+  const sh = fs.readFileSync(script, 'utf8');
+  assert.match(sh, /^#!\/bin\/sh\nexec /);
+  assert.ok(sh.includes(`--work-dir '${work.replace(/'/g, `'\\''`)}' --watch\n`) || sh.includes(work));
+  assert.ok(sh.includes('--watch'));
+  const entry = fs.readFileSync(desktop, 'utf8');
+  assert.match(entry, /^Type=Application$/m);
+  assert.match(entry, /^Name=ceci graph$/m);
+  assert.match(entry, /^Terminal=true$/m);
+  assert.match(entry, /^Categories=Utility;$/m);
+  assert.ok(entry.includes(script));
+  if (process.platform !== 'win32') {
+    assert.ok(fs.statSync(script).mode & 0o111, 'watch.sh is executable');
+    assert.ok(fs.statSync(desktop).mode & 0o111, 'watch.desktop is executable');
+  }
+  assert.match(fs.readFileSync(path.join(dir, 'brief.md'), 'utf8'), /^animate: terminal$/m);
+  assert.match(fs.readFileSync(path.join(dir, 'state.md'), 'utf8'), /^budget: creator$/m);
+  const off = run(['init', '--work-dir', dir, '--animate', 'off']);
+  assert.equal(off.status, 0, off.stderr);
+  assert.equal(off.stdout, '', 'chat or off prints no watch command');
+  const chat = run(['init', '--work-dir', dir, '--animate', 'chat']);
+  assert.equal(chat.stdout, '');
+  run(['init', '--work-dir', dir, '--animate', 'terminal']);
+  const again = run(['init', '--work-dir', dir, '--budget', 'creator']);
+  assert.equal(again.status, 0, again.stderr);
+  assert.match(again.stdout, /^watch: /);
+  assert.match(again.stdout, /^shortcut: /m);
+  assert.doesNotMatch(again.stdout, /^opened: /m, 'a later budget does not open another terminal');
+  assert.match(run(['help', 'init']).stdout, /watch: \(the command for a second terminal\)/);
+});
+
+test('init --animate terminal opens the shortcut once when a display is set', { skip: process.platform === 'win32' }, async () => {
+  const dir = tmp();
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'ceci-xdg-'));
+  const marker = path.join(bin, 'opened');
+  fs.writeFileSync(path.join(bin, 'xdg-open'), `#!/bin/sh\nprintf '%s\\n' "$1" >> '${marker.replace(/'/g, `'\\''`)}'\n`);
+  fs.chmodSync(path.join(bin, 'xdg-open'), 0o755);
+  const env = { CECICELA_OPEN_WATCH: '1', DISPLAY: ':1', PATH: `${bin}${path.delimiter}${process.env.PATH}` };
+  const res = run(['init', '--work-dir', dir, '--animate', 'terminal', '--budget', 'creator'], env);
+  assert.equal(res.status, 0, res.stderr);
+  const desktop = path.resolve(dir, '.ceci', 'watch.desktop');
+  assert.match(res.stdout, new RegExp(`^opened: ${desktop.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')}$`, 'm'));
+  const seen = await new Promise((resolve) => {
+    const start = Date.now();
+    const look = () => {
+      const text = fs.existsSync(marker) ? fs.readFileSync(marker, 'utf8') : '';
+      if (text.includes(desktop) || Date.now() - start > 2000) resolve(text);
+      else setTimeout(look, 20);
+    };
+    look();
+  });
+  assert.ok(seen.includes(desktop), seen);
+  fs.writeFileSync(marker, '');
+  const later = run(['init', '--work-dir', dir, '--budget', 'creator'], env);
+  assert.match(later.stdout, /^watch: /m);
+  assert.doesNotMatch(later.stdout, /^opened: /m);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.equal(fs.readFileSync(marker, 'utf8'), '', 'a later budget does not launch again');
+  const quiet = { ...process.env, CECICELA_OPEN_WATCH: '1', PATH: env.PATH };
+  delete quiet.DISPLAY;
+  delete quiet.WAYLAND_DISPLAY;
+  fs.writeFileSync(marker, '');
+  const nodisplay = spawnSync(process.execPath, [CLI, 'init', '--work-dir', dir, '--animate', 'terminal'], { encoding: 'utf8', env: quiet });
+  assert.equal(nodisplay.status, 0, nodisplay.stderr);
+  assert.match(nodisplay.stdout, /^watch: /m);
+  assert.doesNotMatch(nodisplay.stdout, /^opened: /m);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.equal(fs.readFileSync(marker, 'utf8'), '');
+});
+
 test('init --animate chat records animate: chat in the brief, and the start choices replace only their lines', () => {
   const dir = tmp();
   const res = run(['init', '--work-dir', dir, '--animate', 'chat', '--start', 'fresh', '--approach', 'compare']);
@@ -237,6 +320,14 @@ test('prep questions name a recommendation and give the user 2 minutes', () => {
   assert.match(start, /2 minutes/);
   assert.match(start, /playbooks\/ask\.md/);
   assert.match(start, /ceci ask/);
+  assert.match(start, /`watch:` and `shortcut:`/);
+  assert.match(start, /does not replace the `watch:` command or the shortcut/);
+  const skill = fs.readFileSync(path.join(__dirname, '..', 'skill', 'SKILL.md'), 'utf8');
+  assert.match(skill, /^9\. Animation .*\n/m);
+  assert.match(skill, /show the command after `watch:` in a fence, exactly as printed/);
+  assert.match(skill, /Content creator does not replace that command and does not turn a graph on/);
+  const graph = fs.readFileSync(path.join(__dirname, '..', 'skill', 'playbooks', 'graph.md'), 'utf8');
+  assert.match(graph, /prints `watch:` \(paste that command\) and `shortcut:` \(click that file\), at every budget/);
   assert.match(start, /asked even when Q3 is No/);
   assert.match(start, /even when the graph is off/);
   assert.doesNotMatch(start, /skipped when Q3 is No/);

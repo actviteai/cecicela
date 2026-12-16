@@ -177,7 +177,7 @@ There is no `--price` flag.
 
 ## Work directory
 
-`ceci init --work-dir PATH` creates the directory if needed and writes any missing file among `brief.md`, `state.md`, and `log.md`. It does not overwrite a file that already exists. If all three exist, init exits `1` and leaves them untouched.
+`ceci init --work-dir PATH` creates the directory if needed and writes any missing file among `brief.md`, `state.md`, and `log.md`. It does not overwrite a file that already exists. If all three exist, init exits `1` and leaves them untouched. When `animate` in `brief.md` is `terminal`, init also writes `.ceci/watch.sh` and `.ceci/watch.desktop` and prints `watch:` (paste that command into a second terminal) and `shortcut:` (the desktop file; clicking it opens a terminal). It prints `opened:` and launches that file only when this call passed `--animate terminal`, a display is set, and `CECICELA_OPEN_WATCH` is not `0`. A later `--budget` prints the command again and does not open another window. Content creator does not replace those lines.
 
 ### `brief.md`
 
@@ -561,7 +561,7 @@ Where the graph is shown is the `animate` start choice. How much is written down
 
 | `animate` | What the agent does | Tokens per update |
 | --- | --- | --- |
-| `terminal` | prints `ceci status --watch` once; you run it in a second terminal | none |
+| `terminal` | `ceci init` prints a `watch:` command to paste into a second terminal and writes `.ceci/watch.desktop` to click; that click opens a terminal. Content creator does not replace either one | none |
 | `chat` | where a tool shows a file as a page (Claude Code's artifacts), `ceci player --out FILE` writes it and the agent republishes it by path: the 35 KB page never passes through the model. Elsewhere (claude.ai, ChatGPT canvas) the agent builds the page once and then appends the line `ceci event` printed. After each update it says `view: <done>/<total> done, as of <HH:MM>Z`, or `view not updated` | two short tool calls, or about 10,000 tokens once and then one line per event |
 | `off` | event lines in `state.md` only | none |
 
