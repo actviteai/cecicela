@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
+const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const tui = require('./tui.js');
@@ -70,6 +71,11 @@ and "ask" lists the start questions that apply (playbooks/start.md).`,
 --animate, or --approach it also records those choices and a prepped: time in brief.md, replacing
 only those lines, even when all three files exist. Without them it refuses when all three exist.
 --budget sets how much detail is recorded in state.md (low, medium, creator). It is separate from --animate: creator records a step after every action even when the graph is off.
+When the brief's animate is terminal, it writes .ceci/watch.sh and .ceci/watch.desktop (Terminal=true)
+and prints watch: (the command for a second terminal) and shortcut: (that desktop file; a click opens a terminal).
+It prints opened: and launches the file only when this call passed --animate terminal, a display is set,
+and CECICELA_OPEN_WATCH is not 0. A later --budget prints the command again and does not open another window.
+Content creator does not replace those lines and does not turn a graph on.
 When it creates the work dir inside a git repo, it adds a .gitignore there so the plan stays out
 of commits; a work dir that already exists is left as it is.`,
   status: `Lists ready, running, blocked, and gate jobs; exits 1 if the graph is inconsistent. Warns on
@@ -519,6 +525,63 @@ function startChoices(args) {
   return out;
 }
 
+/** One argument quoted for sh, bash, and zsh. */
+function shellQuote(value) {
+  return `'${String(value).replace(/'/g, `'\\''`)}'`;
+}
+
+/** One desktop-entry Exec argument: double quotes, with \\ " ` $ escaped, and % doubled. */
+function desktopQuote(value) {
+  return `"${String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/`/g, '\\`').replace(/\$/g, '\\$').replace(/%/g, '%%')}"`;
+}
+
+/** The command a second terminal runs. Absolute paths, so it does not depend on that terminal's directory or PATH. */
+function watchCommand(dir) {
+  return `${shellQuote(process.execPath)} ${shellQuote(path.resolve(__filename))} status --work-dir ${shellQuote(path.resolve(dir))} --watch`;
+}
+
+/** The paste script and the clickable launcher. Both paths are absolute. */
+function writeWatch(dir) {
+  const folder = path.join(dir, '.ceci');
+  fs.mkdirSync(folder, { recursive: true });
+  const script = path.resolve(folder, 'watch.sh');
+  const desktop = path.resolve(folder, 'watch.desktop');
+  const command = watchCommand(dir);
+  fs.writeFileSync(script, `#!/bin/sh\nexec ${command}\n`);
+  fs.chmodSync(script, 0o755);
+  fs.writeFileSync(desktop, [
+    '[Desktop Entry]',
+    'Type=Application',
+    'Name=ceci graph',
+    `Exec=${desktopQuote(script)}`,
+    'Terminal=true',
+    'Categories=Utility;',
+    '',
+  ].join('\n'));
+  fs.chmodSync(desktop, 0o755);
+  return { command, script, desktop };
+}
+
+/**
+ * Hand the launcher to the desktop when this call chose the second terminal, a display is set,
+ * and CECICELA_OPEN_WATCH is not 0. Detached, so a terminal that stays open does not hold init.
+ * A missing xdg-open prints nothing extra: the command and the shortcut are already printed.
+ */
+function openWatch(desktop) {
+  if (process.env.CECICELA_OPEN_WATCH === '0') return false;
+  if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) return false;
+  const found = spawnSync('sh', ['-c', 'command -v xdg-open'], { stdio: 'ignore' });
+  if (!found || found.status !== 0) return false;
+  try {
+    const child = spawn('xdg-open', [desktop], { detached: true, stdio: 'ignore' });
+    child.on('error', () => {});
+    child.unref();
+    return Boolean(child.pid);
+  } catch {
+    return false;
+  }
+}
+
 /** True when dir or a parent holds .git (a directory, or a file in a worktree or submodule). */
 function inGitRepo(dir) {
   for (let at = dir; ; at = path.dirname(at)) {
@@ -551,6 +614,13 @@ function commandInit(args) {
     const doc = readDoc(dir);
     fs.writeFileSync(path.join(dir, 'state.md'), formatState(doc.jobs, { ...doc, budget }));
   }
+  // The second terminal is a view, not a budget. Print the command whenever the brief says terminal,
+  // including a later --budget creator, so the newest tool output still has something to paste.
+  const animate = briefFields(fs.readFileSync(path.join(dir, 'brief.md'), 'utf8')).animate;
+  if (animate !== 'terminal') return;
+  const watch = writeWatch(dir);
+  process.stdout.write(`watch: ${watch.command}\nshortcut: ${watch.desktop}\n`);
+  if (choices.animate === 'terminal' && openWatch(watch.desktop)) process.stdout.write(`opened: ${watch.desktop}\n`);
 }
 
 /** What a work dir holds, for the Prep step. Reads only. */

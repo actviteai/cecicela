@@ -14,7 +14,10 @@ const PREFS = path.join(SKILL, 'examples', 'gpu-prefs.yaml');
 const CELA = path.join(__dirname, '..', '..', 'cela', 'skill', 'tool', 'cela.js');
 
 function run(args) {
-  return spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
+  return spawnSync(process.execPath, [CLI, ...args], {
+    encoding: 'utf8',
+    env: { ...process.env, CECICELA_OPEN_WATCH: '0' },
+  });
 }
 
 function tmp() {
