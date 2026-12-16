@@ -1,10 +1,10 @@
 {
   "name": "cecicela",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "skills": {
-    "cecicela": "1.5.1",
-    "ceci": "2.5.1",
-    "cela": "1.2.1",
-    "trouble": "1.2.1"
+    "cecicela": "1.5.2",
+    "ceci": "2.5.2",
+    "cela": "1.2.2",
+    "trouble": "1.2.2"
   }
 }
